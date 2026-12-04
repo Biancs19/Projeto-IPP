@@ -1,0 +1,40 @@
+matricula;marca;modelo;ano;categoria;combustivel;lugares;preco_dia;km
+18-SQ-41;Dacia;Spring;2018;Económico;Elétrico;4;31,00;132305
+58-AO-19;Fiat;Panda;2017;Económico;Gasolina;5;23.90;162169
+81-GR-697;Peugeot;308 SW;2015;Familiar;Híbrido;5;38.00;116508
+RZ-33-JJ;Toyota;Yaris;2023;Compacto;GPL;5;41.50;47354
+EG-77-OG;BMW;Série 5;2026;Luxo;Gasóleo;5;119,50;5725
+ER-60-AS;Volkswagen;Golf Variant;2025;  ;Gasolina;5;44.50;15533
+UT-48-AS;Volkswagen;Polo;2026;Compacto;Gasóleo;5;31.00;5350
+45-HX-07;Seat;Ibiza;2019;Compacto;Gasóleo;5;28.90;72268
+TU-57-BO;Volkswagen;Polo;2023;Compacto;Gasolina;5;33.00;68059
+CE-94-TU;Peugeot;5008;2022;SUV;Gasóleo;7;60.90;44966
+QT-07-ES;Renault;Trafic;2025;Comercial;Gasóleo;3;69.50;18995
+88-RF-38;Peugeot;Partner;2018;Comercial;Gás natural;2;72.00;123025
+   
+ZZ-57-EX;Hyundai;Tucson;2025;SUV;Híbrido;5;65.00;19066
+08-MH-13;Dacia;Duster;2018;SUV;Gasolina;5;66.00;84725
+VG-52-EA;Hyundai;i10;2026;ECONÓMICO;Gasolina;5;25.00;1853
+ZI-94-TR;Opel;Corsa;2021;Compacto;Gasóleo;5;37.90;97717;disponível
+25-77-NR,Renault,Clio,2000,Compacto,Gasóleo,5,33.00,348383
+55-CE-48;Dacia;Duster;2012;SUV;Gasolina;5;57.00;264158
+  JD-91-RH;Ford;Transit Custom; 2020 ;  Comercial   ;gasóleo;3;62.00;97016
+DM-21-ED;Volkswagen;Polo;2020;Compacto;Gasóleo;5.5;28.00;130741
+MJ-37-NP;Ford;Transit Custom;2025;Comercial;Gasóleo;3;66.90;-1200
+72-GP-60;Nissan;Qashqai;2017;SUV;Gasolina;5;53.00;98040
+do-66-hm;Peugeot;Partner;2025;Comercial;elétrico;3;83.50;23133
+QC-51-AE;Audi;A6;1987;Luxo;Gasóleo;5;148.50;12271
+CC-63-GR;Peugeot;3008;2020;SUV;Híbrido;5;64.50;78906
+28-OB-29;Peugeot;5008;2019;Suv;Híbrido;7;55.00;94373
+TJ-54-QD;Citroën;Berlingo;2023;Cabrio;Elétrico;5;88.90;55738
+ZT-59-TG;Hyundai;Tucson;2021;SUV;Gasolina;5;0,00;95890
+SE-00-UG;Citroën;Berlingo;2021;Comercial;Gasóleo;5;59.90;12.5
+ 
+PP-26-AP;Dacia;Spring;  2025 ;económico; Elétrico ;  4 ;35.50;20432
+do-66-hm;Peugeot;Partner;2025;Comercial;elétrico;3;83.50;23133
+ph-62-lp;Tesla;Model 3;2021;  Luxo;Elétrico;5;159.90;82766
+NC-46-XM;Peugeot;3008;2026;SUV;Híbrido;5;67.90;5230
+16-67-CD;Renault;Trafic;2000;Comercial;Gasóleo;9;82.50;234742
+EG-77-OG;BMW;Série 5;2026;Luxo;Gasóleo;5;119,50;5725
+51-TF-49;Skoda;Octavia Break;2016;Familiar;Gasóleo;5;46.00;166281
+51-TF-49;Skoda;Octavia Break;2016;Familiar;Gasóleo;5;43.50;168924

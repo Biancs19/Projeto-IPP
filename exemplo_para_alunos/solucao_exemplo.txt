@@ -1,0 +1,115 @@
+SOLUÇÃO - Ficheiro de exemplo
+Ficheiro: frota_exemplo.csv
+Use este ficheiro para testar o pré-processamento. O ficheiro do seu grupo é
+diferente e não tem solução. O inventário esperado depois da limpeza está em
+frota_exemplo_limpa.csv.
+==============================================================================
+Linhas no ficheiro (incluindo o cabeçalho): 86
+Linhas com dados (sem cabeçalho nem linhas vazias): 82
+Linhas vazias: 3  -> linhas 29, 61, 78
+Carros válidos depois do pré-processamento: 59
+Linhas removidas: 23
+Linhas válidas que precisam de correções: 15
+
+Linhas removidas por motivo:
+  Duplicado                  5
+  Número de campos errado    3
+  Campo vazio                2
+  Matrícula inválida         1
+  Ano inválido               2
+  Categoria inválida         1
+  Combustível inválido       3
+  Lugares inválidos          3
+  Preço inválido             1
+  Km inválidos               2
+
+LINHAS REMOVIDAS  (n.º da linha no ficheiro; o cabeçalho é a linha 1)
+------------------------------------------------------------------------------
+Linha   2 | Número de campos errado | falta o campo combustivel (8 campos em vez de 9)
+          conteúdo: "QF-30-EH;Volkswagen;Golf Variant;2025;Familiar;5;42.90;24202"
+Linha  10 | Número de campos errado | campo a mais no fim ('Lisboa')
+          conteúdo: "XA-45-FV;Skoda;Kodiaq;2022;SUV;Gasóleo;7;59.00;56287;Lisboa"
+Linha  18 | Campo vazio | campo matricula vazio
+          conteúdo: ";Skoda;Octavia Break;2015;Familiar;Gasóleo;5;53.00;134457"
+Linha  20 | Lugares inválidos | lugares '15': maior do que 9
+          conteúdo: "63-SL-84;Dacia;Duster;2015;SUV;Gasóleo;15;60.50;242760"
+Linha  27 | Matrícula inválida | matrícula 'NS44VQ': sem hífenes
+          conteúdo: "NS44VQ;Fiat;Panda;2021;Económico;Híbrido;5;30.90;92382"
+Linha  34 | Combustível inválido | combustivel 'Diesel': deve ser 'Gasóleo'
+          conteúdo: "UR-09-QM;Peugeot;5008;2025;SUV;Diesel;7;56.50;14213"
+Linha  35 | Campo vazio | campo modelo vazio
+          conteúdo: "IJ-95-AN;Renault; ;2021;Compacto;Gasolina;5;30.00;92791"
+Linha  40 | Preço inválido | preco_dia '0': tem de ser maior do que 0
+          conteúdo: "DF-72-GJ;Nissan;Qashqai;2020;SUV;Gasóleo;5;0;79027"
+Linha  44 | Combustível inválido | combustivel 'Hidrogénio': combustível inexistente
+          conteúdo: "QG-22-XC;Opel;Corsa;2023;Compacto;Hidrogénio;5;45.90;64448"
+Linha  51 | Número de campos errado | usa vírgulas em vez de ';' como separador (1 campo)
+          conteúdo: "MN-20-BP,Kia,Picanto,2021,Económico,Gasolina,5,26.00,110531"
+Linha  54 | Ano inválido | ano '1998': anterior a 2000
+          conteúdo: "JQ-75-NR;Dacia;Duster;1998;SUV;Gasóleo;5;62.90;20032"
+Linha  55 | Combustível inválido | combustivel 'GPL': combustível inexistente
+          conteúdo: "FU-56-CJ;Dacia;Spring;2024;Económico;GPL;4;32.90;30214"
+Linha  60 | Duplicado | matrícula BG-88-SH repetida (cópia exata); primeira ocorrência na linha 59
+          conteúdo: "BG-88-SH;Toyota;Yaris;2022;Compacto;Gasolina;5;41.50;48265"
+Linha  62 | Lugares inválidos | lugares '5.5': não é um inteiro
+          conteúdo: "AI-75-JM;Peugeot;308 SW;2024;Familiar;Híbrido;5.5;41.90;34070"
+Linha  63 | Categoria inválida | categoria 'Cabrio': categoria inexistente
+          conteúdo: "SP-38-HI;Fiat;Panda;2021;Cabrio;Híbrido;4;26.00;53992"
+Linha  64 | Duplicado | matrícula OI-17-IR repetida (cópia exata); primeira ocorrência na linha 45
+          conteúdo: "OI-17-IR;Dacia;Spring;2022;ECONÓMICO;Elétrico;4;36.00;53147"
+Linha  66 | Km inválidos | km '-1200': negativo
+          conteúdo: "79-30-SS;Seat;Ibiza;2001;Compacto;Gasóleo;5;38.00;-1200"
+Linha  67 | Ano inválido | ano '20l9': tem a letra l
+          conteúdo: "EQ-03-NZ;Toyota;Aygo X;20l9;Económico;Gasolina;4;25.90;66743"
+Linha  69 | Duplicado | matrícula ZC-06-AV repetida (mesma matrícula com preço e km diferentes); primeira ocorrência na linha 17
+          conteúdo: "ZC-06-AV;Ford;Focus SW;2023;Familiar;Gasolina;5;51.50;45651"
+Linha  72 | Duplicado | matrícula PO-87-NV repetida (mesma matrícula com preço e km diferentes); primeira ocorrência na linha 50
+          conteúdo: "PO-87-NV;Tesla;Model 3;2026;Luxo;Elétrico;5;113.00;3928"
+Linha  74 | Lugares inválidos | lugares '-5': negativo
+          conteúdo: "60-GT-48;Fiat;Panda;2019;Económico;Híbrido;-5;28.90;121258"
+Linha  75 | Km inválidos | km '-1200': negativo
+          conteúdo: "EQ-45-DD;Ford;Transit Custom;2021;Comercial;Gasóleo;3;54.00;-1200"
+Linha  80 | Duplicado | matrícula XI-80-LD repetida (mesma matrícula com preço e km diferentes); primeira ocorrência na linha 76
+          conteúdo: "XI-80-LD;Fiat;Panda;2024;Económico;Gasolina;4;26.00;61457"
+
+LINHAS VÁLIDAS COM CORREÇÕES  (o carro mantém-se, mas é preciso normalizar)
+------------------------------------------------------------------------------
+Linha  11 | vírgula decimal no preço ('85,90'); categoria escrita 'COMERCIAL'
+          conteúdo: "MA-35-TU;Renault;Trafic;2024;COMERCIAL;Gasóleo;3;85,90;21670"
+Linha  12 | matrícula em minúsculas; espaços a mais (ano, km)
+          conteúdo: "09-bt-41;Toyota;RAV4; 2015 ;SUV;Híbrido;5;73.00;  129387 "
+Linha  13 | espaços a mais (modelo, combustivel, preco_dia)
+          conteúdo: "JF-79-CF;Peugeot; 5008 ;2021;SUV; Híbrido;7;  57.90 ;101063"
+Linha  14 | matrícula em minúsculas
+          conteúdo: "ee-72-bd;Toyota;Corolla Touring Sports;2021;Familiar;Híbrido;5;45.90;83464"
+Linha  21 | espaços a mais (marca, categoria, km); matrícula em minúsculas
+          conteúdo: "uh-62-qi; Kia ;Picanto;2025; Económico ;Gasolina;4;29.00; 14038   "
+Linha  22 | combustível escrito 'HÍBRIDO'
+          conteúdo: "13-OZ-01;Toyota;RAV4;2019;SUV;HÍBRIDO;5;72.50;124525"
+Linha  23 | vírgula decimal no preço ('59,90'); categoria escrita 'comercial'
+          conteúdo: "XA-89-RM;Mercedes-Benz;Vito;2021;comercial;Gasóleo;9;59,90;93392"
+Linha  39 | categoria escrita 'compacto'; combustível escrito 'GASÓLEO'
+          conteúdo: "QJ-88-LT;Seat;Ibiza;2026;compacto;GASÓLEO;5;41.00;1944"
+Linha  45 | categoria escrita 'ECONÓMICO'
+          conteúdo: "OI-17-IR;Dacia;Spring;2022;ECONÓMICO;Elétrico;4;36.00;53147"
+Linha  53 | vírgula decimal no preço ('56,00')
+          conteúdo: "EJ-61-FQ;Kia;Sportage;2022;SUV;Gasolina;5;56,00;62580"
+Linha  57 | categoria escrita 'económico'; espaços a mais (categoria, lugares)
+          conteúdo: "SC-46-SQ;Toyota;Aygo X;2026; económico;Gasolina; 4;32.00;6352"
+Linha  71 | espaços a mais (combustivel, lugares, preco_dia); categoria escrita 'comercial'
+          conteúdo: "SD-93-CC;Mercedes-Benz;Vito;2020;comercial;  Gasóleo; 8 ;  50.00 ;57401"
+Linha  73 | categoria escrita 'compacto'; combustível escrito 'GASÓLEO'
+          conteúdo: "48-TQ-03;Peugeot;208;2019;compacto;GASÓLEO;5;34.00;151060"
+Linha  82 | espaços a mais (lugares); vírgula decimal no preço ('30,90')
+          conteúdo: "LO-14-LP;Dacia;Spring;2024;Económico;Elétrico;  4   ;30,90;27909"
+Linha  86 | categoria escrita 'LUXO'
+          conteúdo: "IH-79-MD;Tesla;Model 3;2025;LUXO;Elétrico;5;167.50;14547"
+
+NOTAS
+- As linhas são numeradas a partir do cabeçalho (linha 1), contando também as
+  linhas vazias.
+- Cada linha removida tem um único erro. Para obter os mesmos motivos, verifique
+  por esta ordem: número de campos, campos vazios, matrícula, ano, categoria,
+  combustível, lugares, preço, km e, no fim, duplicados.
+- Num duplicado mantém-se a primeira ocorrência da matrícula. A comparação é
+  feita depois de retirar os espaços e passar a matrícula a maiúsculas.

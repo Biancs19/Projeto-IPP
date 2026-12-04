@@ -1,0 +1,60 @@
+matricula;marca;modelo;ano;categoria;combustivel;lugares;preco_dia;km
+JH-08-VN;Renault;Trafic;2022;Comercial;Gasóleo;3;74.90;49855
+FZ-33-GR;Citroën;Berlingo;2023;Comercial;Elétrico;5;80.90;45807
+09-BJ-37;Citroën;Berlingo;2005;Comercial;Gasóleo;5;59.90;368506
+AE-46-TF;Renault;Mégane Sport Tourer;2021;Familiar;Gasolina;5;51.00;110996
+DH-94-JO;Renault;Twingo;2026;Económico;Elétrico;4;33.90;2690
+AH-89-NX;Toyota;Yaris;2020;Compacto;Híbrido;5;34.50;75953
+64-MR-34;Hyundai;i10;2019;Económico;Gasolina;4;25.50;121774
+MA-35-TU;Renault;Trafic;2024;Comercial;Gasóleo;3;85.90;21670
+09-BT-41;Toyota;RAV4;2015;SUV;Híbrido;5;73.00;129387
+JF-79-CF;Peugeot;5008;2021;SUV;Híbrido;7;57.90;101063
+EE-72-BD;Toyota;Corolla Touring Sports;2021;Familiar;Híbrido;5;45.90;83464
+ZC-97-XF;Fiat;Panda;2022;Económico;Gasolina;4;25.90;76266
+MS-65-XH;Ford;Transit Custom;2026;Comercial;Gasóleo;3;75.50;4066
+ZC-06-AV;Ford;Focus SW;2023;Familiar;Gasolina;5;56.90;38315
+72-AA-11;Peugeot;Partner;2015;Comercial;Gasóleo;2;57.00;180444
+UH-62-QI;Kia;Picanto;2025;Económico;Gasolina;4;29.00;14038
+13-OZ-01;Toyota;RAV4;2019;SUV;Híbrido;5;72.50;124525
+XA-89-RM;Mercedes-Benz;Vito;2021;Comercial;Gasóleo;9;59.90;93392
+55-EU-75;Renault;Clio;2007;Compacto;Gasóleo;5;30.00;238069
+08-17-RP;Peugeot;Partner;2001;Comercial;Gasóleo;2;78.00;297409
+OP-72-TQ;Volkswagen;Golf Variant;2020;Familiar;Gasolina;5;50.50;116465
+FM-96-CJ;Renault;Twingo;2026;Económico;Elétrico;4;38.50;7537
+40-PP-84;Citroën;Berlingo;2017;Comercial;Gasóleo;5;77.90;94865
+DQ-61-JC;Volvo;S90;2023;Luxo;Gasóleo;5;119.00;45033
+DU-05-QU;Ford;Transit Custom;2020;Comercial;Gasóleo;3;67.50;74307
+LZ-88-UI;Citroën;Berlingo;2025;Comercial;Elétrico;5;87.90;18772
+43-VU-18;Peugeot;208;2017;Compacto;Gasóleo;5;31.50;100464
+TQ-65-JJ;Ford;Focus SW;2023;Familiar;Gasóleo;5;56.90;54730
+AG-92-EX;Hyundai;i10;2024;Económico;Gasolina;4;27.50;29630
+QJ-88-LT;Seat;Ibiza;2026;Compacto;Gasóleo;5;41.00;1944
+91-JO-17;Seat;Ibiza;2005;Compacto;Gasóleo;5;29.90;263192
+90-39-DF;Hyundai;Tucson;2000;SUV;Gasolina;5;50.50;393863
+MJ-00-GU;Peugeot;308 SW;2026;Familiar;Gasolina;5;52.00;7242
+OI-17-IR;Dacia;Spring;2022;Económico;Elétrico;4;36.00;53147
+77-LX-69;Ford;Transit Custom;2017;Comercial;Gasóleo;3;82.00;90925
+49-VO-02;Volvo;S90;2008;Luxo;Gasóleo;5;110.50;190300
+LX-29-VS;Peugeot;Partner;2022;Comercial;Elétrico;3;75.90;84739
+QJ-71-TF;Ford;Focus SW;2025;Familiar;Gasóleo;5;45.50;20774
+PO-87-NV;Tesla;Model 3;2026;Luxo;Elétrico;5;127.00;1702
+EV-00-CH;BMW;Série 5;2025;Luxo;Híbrido;5;122.50;14893
+EJ-61-FQ;Kia;Sportage;2022;SUV;Gasolina;5;56.00;62580
+65-74-QZ;Nissan;Qashqai;2001;SUV;Gasóleo;5;78.50;307556
+SC-46-SQ;Toyota;Aygo X;2026;Económico;Gasolina;4;32.00;6352
+SZ-06-ZO;Peugeot;Partner;2025;Comercial;Gasóleo;3;76.50;13500
+BG-88-SH;Toyota;Yaris;2022;Compacto;Gasolina;5;41.50;48265
+MI-65-RB;Tesla;Model 3;2021;Luxo;Elétrico;5;120.00;49565
+OA-04-OG;Toyota;Aygo X;2025;Económico;Gasolina;4;31.00;24361
+DA-66-BX;Renault;Clio;2024;Compacto;Gasóleo;5;38.00;34069
+SD-93-CC;Mercedes-Benz;Vito;2020;Comercial;Gasóleo;8;50.00;57401
+48-TQ-03;Peugeot;208;2019;Compacto;Gasóleo;5;34.00;151060
+XI-80-LD;Fiat;Panda;2024;Económico;Gasolina;4;27.50;47523
+SZ-76-JC;Nissan;Qashqai;2021;SUV;Híbrido;5;56.50;99455
+45-EU-20;Seat;Ibiza;2007;Compacto;Gasolina;5;32.50;178346
+QB-78-GL;Hyundai;i10;2020;Económico;Gasolina;4;24.50;112037
+LO-14-LP;Dacia;Spring;2024;Económico;Elétrico;4;30.90;27909
+BE-69-XA;Hyundai;Tucson;2024;SUV;Híbrido;5;55.00;24470
+MN-33-OE;BMW;Série 5;2025;Luxo;Híbrido;5;108.50;15744
+FN-23-ZR;Dacia;Duster;2024;SUV;Gasóleo;5;71.00;38720
+IH-79-MD;Tesla;Model 3;2025;Luxo;Elétrico;5;167.50;14547
