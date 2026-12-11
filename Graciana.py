@@ -136,6 +136,96 @@ def limpar_e_validar_carro(campos):
             }
             carro_limpo = (matricula, dados)
     return carro_limpo
+#3. Limpeza e gravação em ficheiros.py
+#Ignora linhas vazias, remove inválidos e duplicados (mantendo a 1.ª ocorrência), grava inventario.csv separado por ; e mostra o resumo:
+
+import csv
+from validacoes import limpar_e_validar_carro
+
+CABECALHO_INVENTARIO = [
+    "matricula",
+    "marca",
+    "modelo",
+    "ano",
+    "categoria",
+    "combustivel",
+    "lugares",
+    "preco_dia",
+    "km",
+]
+
+
+def linha_vazia(campos):
+    vazia = True
+    for campo in campos:
+        if campo.strip() != "":
+            vazia = False
+    return vazia
+
+
+def ler_inventario_csv(nome_ficheiro):
+    linhas = []
+    ficheiro = open(nome_ficheiro, "r", encoding="utf-8", newline="")
+    leitor = csv.reader(ficheiro, delimiter=";")
+    primeira_linha = True
+    for linha in leitor:
+        if primeira_linha:
+            primeira_linha = False
+        else:
+            linhas.append(linha)
+    ficheiro.close()
+    return linhas
+
+
+def guardar_inventario_csv(nome_ficheiro, inventario):
+    ficheiro = open(nome_ficheiro, "w", encoding="utf-8", newline="")
+    escritor = csv.writer(ficheiro, delimiter=";")
+    escritor.writerow(CABECALHO_INVENTARIO)
+    for matricula, dados in inventario.items():
+        linha = [
+            matricula,
+            dados["marca"],
+            dados["modelo"],
+            str(dados["ano"]),
+            dados["categoria"],
+            dados["combustivel"],
+            str(dados["lugares"]),
+            f"{dados['preco_dia']:.2f}",
+            str(dados["km"]),
+        ]
+        escritor.writerow(linha)
+    ficheiro.close()
+
+
+def processar_inventario(linhas_csv, ficheiro_destino="inventario.csv"):
+    inventario = {}
+    linhas_lidas = 0
+    carros_validos = 0
+    linhas_removidas = 0
+
+    for linha in linhas_csv:
+        if not linha_vazia(linha):
+            linhas_lidas += 1
+            resultado = limpar_e_validar_carro(linha)
+            if resultado is not None:
+                matricula, dados = resultado
+                if matricula not in inventario:
+                    inventario[matricula] = dados
+                    carros_validos += 1
+                else:
+                    linhas_removidas += 1
+            else:
+                linhas_removidas += 1
+
+    guardar_inventario_csv(ficheiro_destino, inventario)
+
+    print("\n--- Resumo do inventário ---")
+    print("Linhas lidas:", linhas_lidas)
+    print("Carros válidos:", carros_validos)
+    print("Linhas removidas:", linhas_removidas)
+
+    return inventario
+
 def mostra_menu():
     print("Menu principal do programa")
     print("\n===== GESTÃO DE ALUGUER DE AUTOMÓVEIS =====")
@@ -177,35 +267,49 @@ if __name__ == "__main__":
     main()
 
 def gerir_opcao1():
+    # MOSTRAR SUBMENU DE GESTÃO DE CARROS
+    mostra_submenu()
     opcao = input('Escolha uma opção: ')
-    while opcao in ('1','2','3','4','5','6','7','8','9'):
-        if opcao == "1":
-            print("Escolheu a opção de listar matricula.")
+    while opcao in ('a','b','c','d','e','f','g','h','i'):
+        if opcao == "a":
+            print(" matricula.")
 
-        elif opcao == "2":
-            print("Escolheu a opção de adicionar um carro.")
+        elif opcao == "b":
+            print("b.")
 
-        elif opcao == "3":
+        elif opcao == "c":
             print("Escolheu a opção de remover um carro.")
 
-        elif opcao == "4":
+        elif opcao == "d":
             print("Escolheu a opção de atualizar informações de um carro.")
 
-        elif opcao == "5":
+        elif opcao == "e":
             print("Escolheu a opção de pesquisar um carro.")
 
-        elif opcao == "6":
+        elif opcao == "f":
             print("Escolheu a opção de listar carros disponíveis para aluguer.")
 
-        elif opcao == "7":
+        elif opcao == "g":
             print("Escolheu a opção de listar carros alugados.")
 
-        elif opcao == "8":
+        elif opcao == "h":
             print("Escolheu a opção de listar carros por categoria.")
 
-        elif opcao == "9":
+        elif opcao == "i":
             print("Escolheu a opção de listar carros por marca.")
 
         else:
             print("Opção inválida.")
-        
+
+def mostra_submenu():
+    print("\n===== GESTÃO DE CARROS =====")
+    print("a - Adicionar carro")
+    print("b - Listar carros")
+    print("c - Remover carro")
+    print("d - Atualizar informações de um carro")
+    print("e - Pesquisar carro")
+    print("f - Listar carros disponíveis para aluguer")
+    print("g - Listar carros alugados")
+    print("h - Listar carros por categoria")
+    print("i - Listar carros por marca")
+    print("0 - Voltar ao menu principal")
