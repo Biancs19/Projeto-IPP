@@ -190,3 +190,148 @@ def painel_resumo(inventario):
     # Ajusta os espaços entre os 4 gráficos para os textos não ficarem uns por cima dos outros
     plt.tight_layout()
     plt.show()
+
+
+
+
+
+
+    #----------------------------Limpeza dos Dados---------------------------#
+    import csv  # Módulo nativo permitido para ler e escrever ficheiros CSV
+
+# Dicionários usados para validar e normalizar os textos (independentemente de virem em maiúsculas ou minúsculas)
+CATEGORIAS = {
+    "economico": "Económico", "económico": "Económico",
+    "compacto": "Compacto", "familiar": "Familiar",
+    "suv": "SUV", "luxo": "Luxo", "comercial": "Comercial"
+}
+
+COMBUSTIVEIS = {
+    "gasolina": "Gasolina", "gasoleo": "Gasóleo", "gasóleo": "Gasóleo",
+    "hibrido": "Híbrido", "híbrido": "Híbrido",
+    "eletrico": "Elétrico", "elétrico": "Elétrico"
+}
+
+
+def matricula_valida(mat):
+    """
+    Recebe uma matrícula (string) já em maiúsculas e sem espaços.
+    Verifica se cumpre um dos 3 formatos portugueses: 00-00-AA, 00-AA-00 ou AA-00-AA.
+    Devolve True se for válida, ou False caso contrário.
+    """
+    # Divide a matrícula pelos hífens. Ex: "12-AB-34" -> ["12", "AB", "34"]
+    p = mat.split("-")
+
+    # Tem de ter exatamente 3 partes e cada parte tem de ter exatamente 2 caracteres
+    if len(p) != 3 or len(p[0]) != 2 or len(p[1]) != 2 or len(p[2]) != 2:
+        return False
+
+    # Verifica se corresponde a algum dos 3 padrões permitidos (0 = dígito, A = letra)
+    return (
+        (p[0].isdigit() and p[1].isdigit() and p[2].isalpha()) or  # Formato antigo: 00-00-AA
+        (p[0].isdigit() and p[1].isalpha() and p[2].isdigit()) or  # Formato intermédio: 00-AA-00
+        (p[0].isalpha() and p[1].isdigit() and p[2].isalpha())     # Formato atual: AA-00-AA
+    )
+
+
+def validar_linha(linha):
+    """
+    Recebe uma linha do CSV (lista de strings).
+    Limpa espaços, formata os campos e valida todas as regras do enunciado.
+    Devolve um dicionário com os dados do carro limpos, ou None se houver algum erro.
+    """
+    # 1. Verificar se a linha tem exatamente os 9 campos esperados
+    if len(linha) != 9:
+        return None
+
+    # 2. Limpeza básica de cada campo (.strip() remove espaços no início e no fim)
+    mat = linha[0].strip().upper()           # Matrícula sempre em maiúsculas
+    marca = linha[1].strip()
+    modelo = linha[2].strip()
+    ano = linha[3].strip()
+    cat = linha[4].strip().lower()           # Minúsculas para comparar com o dicionário CATEGORIAS
+    comb = linha[5].strip().lower()          # Minúsculas para comparar com o dicionário COMBUSTIVEIS
+    lug = linha[6].strip()
+    preco = linha[7].strip().replace(",", ".")  # Troca vírgula decimal por ponto (ex: "35,50" -> "35.50")
+    km = linha[8].strip()
+
+    # 3. Validar o formato do preço antes de converter para float (evita erros sem usar try/except)
+    partes_preco = preco.split(".")
+    # É válido se for um número inteiro ("40") OU se tiver exatamente um ponto decimal com números dos dois lados ("35.50")
+    preco_ok = (len(partes_preco) == 1 and partes_preco[0].isdigit()) or \
+               (len(partes_preco) == 2 and partes_preco[0].isdigit() and partes_preco[1].isdigit())
+
+    # 4. Verificar todas as regras de negócio de uma só vez
+    if (matricula_valida(mat) and            # Formato da matrícula válido
+        marca != "" and modelo != "" and     # Marca e modelo não podem estar vazios
+        ano.isdigit() and 2000 <= int(ano) <= 2026 and  # Ano inteiro entre 2000 e 2026
+        cat in CATEGORIAS and                # Categoria existe na lista permitida
+        comb in COMBUSTIVEIS and             # Combustível existe na lista permitida
+        lug.isdigit() and 2 <= int(lug) <= 9 and        # Lugares inteiro entre 2 e 9
+        preco_ok and float(preco) > 0 and    # Preço numérico e maior que zero
+        km.isdigit() and int(km) >= 0):      # Quilómetros inteiro maior ou igual a zero
+
+        # Se tudo estiver correto, devolve o dicionário já com os tipos de dados convertidos (int/float)
+        return {
+            "matricula": mat,
+            "marca": marca,
+            "modelo": modelo,
+            "ano": int(ano),
+            "categoria": CATEGORIAS[cat],        # Guarda com a grafia oficial (ex: "SUV")
+            "combustivel": COMBUSTIVEIS[comb],   # Guarda com a grafia oficial (ex: "Gasóleo")
+            "lugares": int(lug),
+            "preco_dia": float(preco),
+            "km": int(km)
+        }
+
+    # Se alguma condição falhar, devolve None para sinalizar que a linha é inválida
+    return None
+
+
+def limpar_inventario(ficheiro_origem, ficheiro_destino, ficheiro_erros):
+    """
+    Lê o ficheiro CSV original com erros, filtra os carros válidos,
+    guarda o inventário limpo em 'ficheiro_destino', regista os erros em 'ficheiro_erros'
+    e devolve o dicionário principal do inventário (indexado pela matrícula).
+    """
+    inventario = {}  # Dicionário principal: {matricula: {dados_do_carro}}
+    erros = []       # Lista para guardar as linhas rejeitadas
+    lidas = 0        # Contador de linhas de dados analisadas
+    removidas = 0    # Contador de linhas rejeitadas
+
+    # Abre o ficheiro original apenas para leitura ("r")
+    with open(ficheiro_origem, "r", encoding="utf-8") as f:
+        leitor = csv.reader(f, delimiter=";")
+        next(leitor, None)  # Ignora a 1.ª linha (cabeçalho dos campos)
+
+        for linha in leitor:
+            # Ignora linhas completamente em branco (verifica se pelo menos 1 campo tem texto)
+            if len(linha) > 0 and any(campo.strip() != "" for campo in linha):
+                lidas += 1
+                carro = validar_linha(linha)
+
+                # Só aceita se a linha for válida E a matrícula ainda não existir (evita duplicados)
+                if carro is not None and carro["matricula"] not in inventario:
+                    mat = carro.pop("matricula")  # Retira a matrícula de dentro do carro para usá-la como chave
+                    inventario[mat] = carro
+                else:
+                    removidas += 1
+                    erros.append(";".join(linha))  # Volta a juntar a linha com ';' para guardar no log de erros
+
+    # Escreve todas as linhas inválidas no ficheiro erros_inventario.txt
+    with open(ficheiro_erros, "w", encoding="utf-8") as f_err:
+        for e in erros:
+            f_err.write(e + "\n")
+
+    # Cria e escreve o ficheiro inventario.csv limpo
+    with open(ficheiro_destino, "w", encoding="utf-8", newline="") as f_out:
+        escritor = csv.writer(f_out, delimiter=";")
+        # Escreve a linha de cabeçalho
+        escritor.writerow(["matricula", "marca", "modelo", "ano", "categoria", "combustivel", "lugares", "preco_dia", "km"])
+
+        # Percorre o dicionário do inventário e escreve cada carro válido no CSV
+        for mat, d in inventario.items():
+            escritor.writerow([
+                mat, d["marca"], d["modelo"], d["ano"],
+                d["categoria"], d["combustivel"], d["lugares"],
+                f"{d['preco_dia']:.2f}", d["km"]  # Formata o preço sempre com 2 casas decimais
