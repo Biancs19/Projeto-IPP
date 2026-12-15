@@ -268,7 +268,7 @@ if __name__ == "__main__":
 
 def gerir_opcao1():
     # MOSTRAR SUBMENU DE GESTÃO DE CARROS
-    mostra_submenu()
+    mostra_submenu1()
     opcao = input('Escolha uma opção: ')
     while opcao in ('a','b','c','d','e','f','g','h','i'):
         if opcao == "a":
@@ -301,7 +301,7 @@ def gerir_opcao1():
         else:
             print("Opção inválida.")
 
-def mostra_submenu():
+def mostra_submenu1():
     print("\n===== GESTÃO DE CARROS =====")
     print("a - Adicionar carro")
     print("b - Listar carros")
@@ -313,3 +313,29 @@ def mostra_submenu():
     print("h - Listar carros por categoria")
     print("i - Listar carros por marca")
     print("0 - Voltar ao menu principal")
+
+def mostrar_menu2():
+    print("Escolheu a opção de gerir clientes.")
+    print("a - inserirum cliente novo (NIF não repetido )")
+    print("b - inserir ")
+    print("c - inseri dd/mm/aaaa, O cliente tem de ter pelo menos 18 anos na data de início decada aluguer.")
+    print("d - carregar 18 anos na data de início de")
+    print("e - Pesquisar carro")
+    print("f - Listar carros disponíveis para aluguer") 
+
+def gerir_opcao2():
+
+    # MOSTRAR SUBMENU DE GESTÃO DE Clientes
+    #mostra_submenu2()
+    opcao = input('Escolha uma opção: ')
+    while opcao in ('a','b','c','d','e','f'):
+        if opcao == "a":
+            print(" nif.")
+        elif opcao == "b":
+          print("b.")
+        elif opcao == "c":
+            print("carregar 9 algarismos que  Identifica o cliente de forma única")
+            
+
+
+        
