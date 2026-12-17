@@ -316,7 +316,7 @@ def mostra_submenu1():
 
 def mostrar_menu2():
     print("Escolheu a opção de gerir clientes.")
-    print("a - inserirum cliente novo (NIF não repetido )")
+    print("a - inserir um cliente novo (NIF não repetido )")
     print("b - inserir ")
     print("c - inseri dd/mm/aaaa, O cliente tem de ter pelo menos 18 anos na data de início decada aluguer.")
     print("d - carregar 18 anos na data de início de")
@@ -325,17 +325,181 @@ def mostrar_menu2():
 
 def gerir_opcao2():
 
-    # MOSTRAR SUBMENU DE GESTÃO DE Clientes
-    #mostra_submenu2()
-    opcao = input('Escolha uma opção: ')
-    while opcao in ('a','b','c','d','e','f'):
+    def mostrar_menu2():
+    print("\n--- SUBMENU CLIENTES ---")
+    print("a - Inserir NIF (9 algarismos, único)")
+    print("b - Inserir nome (pelo menos 2 palavras)")
+    print("c - Inserir data de nascimento (dd/mm/aaaa, >= 18 anos)")
+    print("d - Inserir telefone (9 algarismos, começa por 2 ou 9)")
+    print("e - Inserir email (um '@' e '.' após '@')")
+    print("f - Inserir carta de condução (1 maiúscula + '-' + 7 dígitos)")
+    print("0 - Voltar ao menu principal")
+
+
+def validar_nif(nif, clientes):
+    valido = nif.isdigit() and len(nif) == 9
+    i = 0
+    while valido and i < len(clientes):
+        if clientes[i].get("nif") == nif:
+            valido = False
+        i = i + 1
+    return valido
+
+
+def validar_nome(nome):
+    partes = nome.strip().split()
+    valido = len(partes) >= 2
+    i = 0
+    while valido and i < len(partes):
+        if not partes[i].isalpha():
+            valido = False
+        i = i + 1
+    return valido
+
+
+def e_bissexto(ano):
+    return (ano % 4 == 0 and ano % 100 != 0) or (ano % 400 == 0)
+
+
+def dias_no_mes(mes, ano):
+    dias = 0
+    if mes in (1, 3, 5, 7, 8, 10, 12):
+        dias = 31
+    elif mes in (4, 6, 9, 11):
+        dias = 30
+    elif mes == 2:
+        if e_bissexto(ano):
+            dias = 29
+        else:
+            dias = 28
+    return dias
+
+
+def validar_data_nascimento(data_str, ref_dia=17, ref_mes=12, ref_ano=2026):
+    partes = data_str.strip().split("/")
+    valido = (
+        len(partes) == 3
+        and partes[0].isdigit()
+        and partes[1].isdigit()
+        and partes[2].isdigit()
+        and len(partes[0]) == 2
+        and len(partes[1]) == 2
+        and len(partes[2]) == 4
+    )
+    if valido:
+        dia = int(partes[0])
+        mes = int(partes[1])
+        ano = int(partes[2])
+        max_dias = dias_no_mes(mes, ano)
+        valido = (1 <= mes <= 12) and (max_dias > 0) and (1 <= dia <= max_dias)
+        if valido:
+            idade = ref_ano - ano
+            if (ref_mes, ref_dia) < (mes, dia):
+                idade = idade - 1
+            valido = idade >= 18
+    return valido
+
+
+def validar_telefone(telefone):
+    t = telefone.strip()
+    return t.isdigit() and len(t) == 9 and (t[0] == "2" or t[0] == "9")
+
+
+def validar_email(email):
+    e = email.strip()
+    valido = e.count("@") == 1
+    if valido:
+        partes = e.split("@")
+        dominio = partes[1]
+        valido = (
+            "." in dominio
+            and not dominio.startswith(".")
+            and not dominio.endswith(".")
+        )
+    return valido
+
+
+def validar_carta(carta):
+    c = carta.strip()
+    return (
+        len(c) == 9
+        and c[1] == "-"
+        and c[0].isalpha()
+        and c[0].isupper()
+        and c[2:].isdigit()
+    )
+
+
+def gerir_opcao2(clientes):
+    mostrar_menu2()
+    opcao = input("Escolha uma opção: ").strip().lower()
+
+    while opcao in ("a", "b", "c", "d", "e", "f"):
         if opcao == "a":
-            print(" nif.")
+            nif = ""
+            valido = False
+            while not valido:
+                nif = input("NIF (9 algarismos): ").strip()
+                if validar_nif(nif, clientes):
+                    valido = True
+                else:
+                    print("NIF inválido ou já existente.")
+
         elif opcao == "b":
-          print("b.")
+            nome = ""
+            valido = False
+            while not valido:
+                nome = input("Nome (pelo menos 2 palavras): ").strip()
+                if validar_nome(nome):
+                    valido = True
+                else:
+                    print("Nome inválido. Indique pelo menos duas palavras.")
+
         elif opcao == "c":
-            print("carregar 9 algarismos que  Identifica o cliente de forma única")
+            data_nascimento = ""
+            valido = False
+            while not valido:
+                data_nascimento = input("Data de nascimento (dd/mm/aaaa): ").strip()
+                if validar_data_nascimento(data_nascimento):
+                    valido = True
+                else:
+                    print("Data inválida ou cliente com menos de 18 anos.")
+
+        elif opcao == "d":
+            telefone = ""
+            valido = False
+            while not valido:
+                telefone = input("Telefone (9 algarismos, começa por 2 ou 9): ").strip()
+                if validar_telefone(telefone):
+                    valido = True
+                else:
+                    print("Telefone inválido.")
+
+        elif opcao == "e":
+            email = ""
+            valido = False
+            while not valido:
+                email = input("Email: ").strip()
+                if validar_email(email):
+                    valido = True
+                else:
+                    print("Email inválido.")
+
+        elif opcao == "f":
+            carta = ""
+            valido = False
+            while not valido:
+                carta = input("Carta de condução (ex.: L-1234567): ").strip()
+                if validar_carta(carta):
+                    valido = True
+                else:
+                    print("Carta de condução inválida.")
+
+        mostrar_menu2()
+        opcao = input("Escolha uma opção: ").strip().lower()
+
+    print("A voltar ao menu principal...")
             
 
-
+PAREI AQUI!
         
