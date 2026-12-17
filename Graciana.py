@@ -1,4 +1,8 @@
- #2. Funções de limpeza em validacoes.py
+ # a) Ler o texto todo de uma vez
+with open('dados/frota_grupo_A.csv', 'r', encoding='utf-8') as ficheiro:
+    conteudo = ficheiro.read()
+    print('a)', conteudo)
+#2. Funções de limpeza em validacoes.py
 #Estas funções garantem a limpeza e normalização pedida no pré-processamento do inventário:
 def dois_digitos(texto):
     return len(texto) == 2 and texto.isdigit()
@@ -140,7 +144,7 @@ def limpar_e_validar_carro(campos):
 #Ignora linhas vazias, remove inválidos e duplicados (mantendo a 1.ª ocorrência), grava inventario.csv separado por ; e mostra o resumo:
 
 import csv
-from validacoes import limpar_e_validar_carro
+
 
 CABECALHO_INVENTARIO = [
     "matricula",
@@ -236,35 +240,6 @@ def mostra_menu():
     print("0 - Sair")
 
 
-def main():
-    mostra_menu()
-
-    opcao = input("Escolha uma opção: ")
-    while opcao in ('1','2','3','4'): 
-    
-        if opcao == "1":
-            print("Escolheu a opção de gerir carros.")
-
-        elif opcao == "2":
-            print("Escolheu a opção de gerir clientes.")
-
-        elif opcao == "3":
-            print("Escolheu a opção de registar um aluguer.")
-
-        elif opcao == "4":
-            print("Escolheu a opção de registar uma devolução.")
-
-        elif opcao == "0":
-            print("Programa terminado.")
-
-        else:
-            print("Opção inválida.")
-        mostra_menu()
-        opcao = input("Escolha uma opção: ")
-
-
-if __name__ == "__main__":
-    main()
 
 def gerir_opcao1():
     # MOSTRAR SUBMENU DE GESTÃO DE CARROS
@@ -300,7 +275,6 @@ def gerir_opcao1():
 
         else:
             print("Opção inválida.")
-
 def mostra_submenu1():
     print("\n===== GESTÃO DE CARROS =====")
     print("a - Adicionar carro")
@@ -314,18 +288,78 @@ def mostra_submenu1():
     print("i - Listar carros por marca")
     print("0 - Voltar ao menu principal")
 
+# MOSTRAR GESTÃO DE CLIENTES
+def gerir_opcao2(clientes):
+    mostrar_menu2()
+    opcao = input("Escolha uma opção: ").strip().lower()
+
+    while opcao in ("a", "b", "c", "d", "e", "f"):
+        if opcao == "a":
+            nif = ""
+            valido = False
+            while not valido:
+                nif = input("NIF (9 algarismos): ").strip()
+                if validar_nif(nif, clientes):
+                    valido = True
+                else:
+                    print("NIF inválido ou já existente.")
+
+        elif opcao == "b":
+            nome = ""
+            valido = False
+            while not valido:
+                nome = input("Nome (pelo menos 2 palavras): ").strip()
+                if validar_nome(nome):
+                    valido = True
+                else:
+                    print("Nome inválido. Indique pelo menos duas palavras.")
+
+        elif opcao == "c":
+            data_nascimento = ""
+            valido = False
+            while not valido:
+                data_nascimento = input("Data de nascimento (dd/mm/aaaa): ").strip()
+                if validar_data_nascimento(data_nascimento):
+                    valido = True
+                else:
+                    print("Data inválida ou cliente com menos de 18 anos.")
+
+        elif opcao == "d":
+            telefone = ""
+            valido = False
+            while not valido:
+                telefone = input("Telefone (9 algarismos, começa por 2 ou 9): ").strip()
+                if validar_telefone(telefone):
+                    valido = True
+                else:
+                    print("Telefone inválido.")
+
+        elif opcao == "e":
+            email = ""
+            valido = False
+            while not valido:
+                email = input("Email: ").strip()
+                if validar_email(email):
+                    valido = True
+                else:
+                    print("Email inválido.")
+
+        elif opcao == "f":
+            carta = ""
+            valido = False
+            while not valido:
+                carta = input("Carta de condução (ex.: L-1234567): ").strip()
+                if validar_carta(carta):
+                    valido = True
+                else:
+                    print("Carta de condução inválida.")
+
+        mostrar_menu2()
+        opcao = input("Escolha uma opção: ").strip().lower()
+
+    print("A voltar ao menu principal...")
+            
 def mostrar_menu2():
-    print("Escolheu a opção de gerir clientes.")
-    print("a - inserir um cliente novo (NIF não repetido )")
-    print("b - inserir ")
-    print("c - inseri dd/mm/aaaa, O cliente tem de ter pelo menos 18 anos na data de início decada aluguer.")
-    print("d - carregar 18 anos na data de início de")
-    print("e - Pesquisar carro")
-    print("f - Listar carros disponíveis para aluguer") 
-
-def gerir_opcao2():
-
-    def mostrar_menu2():
     print("\n--- SUBMENU CLIENTES ---")
     print("a - Inserir NIF (9 algarismos, único)")
     print("b - Inserir nome (pelo menos 2 palavras)")
@@ -426,80 +460,86 @@ def validar_carta(carta):
         and c[1] == "-"
         and c[0].isalpha()
         and c[0].isupper()
-        and c[2:].isdigit()
-    )
+        and c[2:].isdigit())
+
+    
 
 
-def gerir_opcao2(clientes):
-    mostrar_menu2()
-    opcao = input("Escolha uma opção: ").strip().lower()
 
-    while opcao in ("a", "b", "c", "d", "e", "f"):
+
+def mostrar_menu3():
+    print("\n=== MENU 3: ALUGUERES ===")
+    print("3 - Abrir submenu3")
+    print("0 - Voltar")
+
+# MOSTRAR GESTÃO DE ALUGUERES
+def mostrar_submenu3():
+    print("\n--- SUBMENU 3: ALUGUERES ---")
+    print("a - Inserir aluguer novo")
+    print("b - Calcular valor previsto")
+    print("c - Calcular valor final")
+    print("0 - Voltar ao menu3")
+
+
+def gerir_submenu3(inventario, clientes, alugueres):
+    mostrar_submenu3()
+    opcao = input("Escolha uma opcao: ").strip().lower()
+
+    while opcao in ("a", "b", "c"):
         if opcao == "a":
-            nif = ""
-            valido = False
-            while not valido:
-                nif = input("NIF (9 algarismos): ").strip()
-                if validar_nif(nif, clientes):
-                    valido = True
-                else:
-                    print("NIF inválido ou já existente.")
-
+            #inserir um aluguer
+            pass
         elif opcao == "b":
-            nome = ""
-            valido = False
-            while not valido:
-                nome = input("Nome (pelo menos 2 palavras): ").strip()
-                if validar_nome(nome):
-                    valido = True
-                else:
-                    print("Nome inválido. Indique pelo menos duas palavras.")
-
+           pass 
         elif opcao == "c":
-            data_nascimento = ""
-            valido = False
-            while not valido:
-                data_nascimento = input("Data de nascimento (dd/mm/aaaa): ").strip()
-                if validar_data_nascimento(data_nascimento):
-                    valido = True
-                else:
-                    print("Data inválida ou cliente com menos de 18 anos.")
+          # calcular vaolor final
 
-        elif opcao == "d":
-            telefone = ""
-            valido = False
-            while not valido:
-                telefone = input("Telefone (9 algarismos, começa por 2 ou 9): ").strip()
-                if validar_telefone(telefone):
-                    valido = True
-                else:
-                    print("Telefone inválido.")
+         mostrar_submenu3()
+        opcao = input("Escolha uma opcao: ").strip().lower()
 
-        elif opcao == "e":
-            email = ""
-            valido = False
-            while not valido:
-                email = input("Email: ").strip()
-                if validar_email(email):
-                    valido = True
-                else:
-                    print("Email inválido.")
+    print("A voltar ao menu3...")
 
-        elif opcao == "f":
-            carta = ""
-            valido = False
-            while not valido:
-                carta = input("Carta de condução (ex.: L-1234567): ").strip()
-                if validar_carta(carta):
-                    valido = True
-                else:
-                    print("Carta de condução inválida.")
 
-        mostrar_menu2()
-        opcao = input("Escolha uma opção: ").strip().lower()
+def gerir_menu3(inventario, clientes, alugueres):
+    mostrar_menu3()
+    opcao = input("Escolha uma opcao: ").strip()
 
-    print("A voltar ao menu principal...")
-            
+    while opcao == "3":
+        gerir_submenu3(inventario, clientes, alugueres)
+        mostrar_menu3()
+        opcao = input("Escolha uma opcao: ").strip()
 
-PAREI AQUI!
-        
+    print("A sair do menu3...")
+      
+def programa():
+    clientes=[]
+    alugueres=[]
+    inventario=[]
+    mostra_menu()
+
+    opcao = input("Escolha uma opção: ")
+    while opcao in ('1','2','3','4'): 
+    
+        if opcao == "1":
+           gerir_opcao1()
+
+        elif opcao == "2":
+           gerir_opcao2(clientes)
+
+        elif opcao == "3":
+             gerir_submenu3(inventario,clientes,alugueres)
+
+        elif opcao == "4":
+            print("Escolheu a opção de registar uma devolução.")
+
+        elif opcao == "0":
+            print("Programa terminado.")
+
+        else:
+            print("Opção inválida.")
+        mostra_menu()
+        opcao = input("Escolha uma opção: ")
+
+
+if __name__ == "__main__":
+    programa()
