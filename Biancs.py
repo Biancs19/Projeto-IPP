@@ -197,8 +197,8 @@ def painel_resumo(inventario):
 
 
     #----------------------------Limpeza dos Dados---------------------------#
-    def dois_digitos(texto):
-    """Verifica se uma string tem exatamente 2 algarismos."""
+def dois_digitos(texto):
+    #"""Verifica se uma string tem exatamente 2 algarismos."""
     return len(texto) == 2 and texto.isdigit()
 
 
