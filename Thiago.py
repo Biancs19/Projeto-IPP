@@ -24,6 +24,10 @@ def data_valida(data_str):
         dia = int(partes[0])
         mes = int(partes[1])
         ano = int(partes[2])
+        max_dias = dias_no_mes(mes, ano)
+        valido = (ano >= 1) and (1 <= mes <= 12) and (1 <= dia <= max_dias)
+
+    return valido
 
 
 def data_valida(data_str):
@@ -96,16 +100,32 @@ def dias_desde_inicio_ano(data_str):
 
     return total_dias
 
+def dias_desde_2000(data_str):
+    """Converte uma data (dd/mm/aaaa) no número de dias decorridos desde 01/01/2000."""
+    total_dias = None
+    if data_valida(data_str):
+        partes = data_str.strip().split("/")
+        ano = int(partes[2])
+
+        if ano >= 2000:
+            total_dias = numero_dia_ano(data_str) - 1  # 01/01/2000 = 0 dias
+            ano_atual = 2000
+            while ano_atual < ano:
+                if e_bissexto(ano_atual):
+                    total_dias = total_dias + 366
+                else:
+                    total_dias = total_dias + 365
+                ano_atual = ano_atual + 1
+    return total_dias
+
 
 def diferenca_dias(data_inicio, data_fim):
+    """Calcula a diferença em dias entre duas datas (data_fim - data_inicio)."""
     diferenca = None
-
-    if data_valida(data_inicio) and data_valida(data_fim):
-        dias_inicio = dias_desde_inicio_ano(data_inicio)
-        dias_fim = dias_desde_inicio_ano(data_fim)
-
-        diferenca = dias_fim - dias_inicio
-
+    d_ini = dias_desde_2000(data_inicio)
+    d_fim = dias_desde_2000(data_fim)
+    if d_ini is not None and d_fim is not None:
+        diferenca = d_fim - d_ini
     return diferenca
 
 
