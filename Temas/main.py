@@ -3,7 +3,6 @@
 # Ficheiro principal que liga todos os módulos do programa.
 # ============================================================
 
-# Imports dos módulos do grupo (certifica-te de que os ficheiros .py têm estes nomes exatos)
 from carregar_gravar import ler_inventario_csv, processar_inventario, guardar_inventario_csv
 from validacoes import (
     validar_nif,
@@ -13,7 +12,6 @@ from validacoes import (
     validar_email,
     validar_carta,
 )
-from datas import data_valida, diferenca_dias, idade_em_anos
 from alugueres import (
     inserir_aluguer,
     calcular_valor_previsto,
@@ -26,11 +24,7 @@ from estatisticas import estatisticas_preco_frota, top_5_carros_mais_alugados
 from graficos import grafico_barras_categoria, painel_resumo
 
 
-# ------------------------------------------------------------
-# MENUS
-# ------------------------------------------------------------
 def mostra_menu_principal():
-    """Apresenta as opções do menu principal."""
     print("\n===== GESTÃO DE ALUGUER DE AUTOMÓVEIS =====")
     print("1 - Carregar / Limpar inventário original")
     print("2 - Gerir carros")
@@ -42,7 +36,6 @@ def mostra_menu_principal():
 
 
 def mostra_submenu_carros():
-    """Apresenta as opções do submenu de gestão de carros."""
     print("\n--- SUBMENU CARROS ---")
     print("a - Listar todos os carros")
     print("b - Pesquisar carro por matrícula")
@@ -50,7 +43,6 @@ def mostra_submenu_carros():
 
 
 def mostra_submenu_clientes():
-    """Apresenta as opções do submenu de gestão de clientes."""
     print("\n--- SUBMENU CLIENTES ---")
     print("a - Inserir cliente novo")
     print("b - Listar clientes")
@@ -58,7 +50,6 @@ def mostra_submenu_clientes():
 
 
 def mostra_submenu_alugueres():
-    """Apresenta as opções do submenu de alugueres."""
     print("\n--- SUBMENU ALUGUERES ---")
     print("a - Inserir aluguer novo")
     print("b - Calcular valor previsto")
@@ -70,18 +61,13 @@ def mostra_submenu_alugueres():
 
 
 def mostra_submenu_graficos():
-    """Apresenta as opções do submenu de gráficos."""
     print("\n--- SUBMENU GRÁFICOS ---")
     print("a - Gráfico de barras (Carros por categoria)")
     print("b - Painel-resumo (4 gráficos)")
     print("0 - Voltar ao menu principal")
 
 
-# ------------------------------------------------------------
-# SUBMENU 2: CARROS
-# ------------------------------------------------------------
 def gerir_submenu_carros(inventario):
-    """Controla as operações básicas sobre o dicionário de carros."""
     mostra_submenu_carros()
     opcao = input("Escolha uma opção: ").strip().lower()
 
@@ -108,11 +94,7 @@ def gerir_submenu_carros(inventario):
     print("A voltar ao menu principal...")
 
 
-# ------------------------------------------------------------
-# SUBMENU 3: CLIENTES
-# ------------------------------------------------------------
 def inserir_cliente(clientes):
-    """Pede, valida e guarda um novo cliente no dicionário (chave = NIF)."""
     nif = input("NIF (9 algarismos): ").strip()
     while not validar_nif(nif, clientes):
         print("NIF inválido ou já existente.")
@@ -154,7 +136,6 @@ def inserir_cliente(clientes):
 
 
 def gerir_submenu_clientes(clientes):
-    """Controla as operações sobre o dicionário de clientes."""
     mostra_submenu_clientes()
     opcao = input("Escolha uma opção: ").strip().lower()
 
@@ -176,11 +157,7 @@ def gerir_submenu_clientes(clientes):
     print("A voltar ao menu principal...")
 
 
-# ------------------------------------------------------------
-# SUBMENU 4: ALUGUERES
-# ------------------------------------------------------------
 def gerir_submenu_alugueres(inventario, clientes, alugueres):
-    """Controla a navegação e execução das operações de alugueres."""
     mostra_submenu_alugueres()
     opcao = input("Escolha uma opção: ").strip().lower()
 
@@ -204,11 +181,7 @@ def gerir_submenu_alugueres(inventario, clientes, alugueres):
     print("A voltar ao menu principal...")
 
 
-# ------------------------------------------------------------
-# SUBMENU 5: ESTATÍSTICAS
-# ------------------------------------------------------------
 def mostra_submenu_estatisticas(inventario, alugueres):
-    """Calcula e apresenta as estatísticas disponíveis."""
     print("\n--- ESTATÍSTICAS ---")
     media, minimo, maximo, desvio = estatisticas_preco_frota(inventario)
     print(f"Preço/dia -> Média: {media:.2f} € | Mín: {minimo:.2f} € | Máx: {maximo:.2f} € | Desvio Padrão: {desvio:.2f} €")
@@ -224,11 +197,7 @@ def mostra_submenu_estatisticas(inventario, alugueres):
             pos = pos + 1
 
 
-# ------------------------------------------------------------
-# SUBMENU 6: GRÁFICOS
-# ------------------------------------------------------------
 def gerir_submenu_graficos(inventario):
-    """Apresenta e gera os gráficos disponíveis."""
     mostra_submenu_graficos()
     opcao = input("Escolha uma opção: ").strip().lower()
 
@@ -242,11 +211,7 @@ def gerir_submenu_graficos(inventario):
         opcao = input("Escolha uma opção: ").strip().lower()
 
 
-# ------------------------------------------------------------
-# PROGRAMA PRINCIPAL
-# ------------------------------------------------------------
 def programa():
-    """Função principal que coordena toda a aplicação."""
     inventario = {}
     clientes = {}
     alugueres = {}
@@ -256,7 +221,7 @@ def programa():
 
     while opcao != "0":
         if opcao == "1":
-            linhas_brutas = ler_inventario_csv("Dados/frota_grupo_A.csv")
+            linhas_brutas = ler_inventario_csv("dados/frota_grupo_A.csv")
             inventario = processar_inventario(linhas_brutas)
         elif opcao == "2":
             gerir_submenu_carros(inventario)
@@ -275,7 +240,7 @@ def programa():
         opcao = input("Escolha uma opção: ").strip()
 
     if len(inventario) > 0:
-        guardar_inventario_csv("Dados/inventario.csv", inventario)
+        guardar_inventario_csv("dados/inventario.csv", inventario)
     print("Dados guardados. Programa terminado.")
 
 
