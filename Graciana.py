@@ -244,37 +244,34 @@ def mostra_menu():
 def gerir_opcao1():
     # MOSTRAR SUBMENU DE GESTÃO DE CARROS
     mostra_submenu1()
-    opcao = input('Escolha uma opção: ')
-    while opcao in ('a','b','c','d','e','f','g','h','i'):
+  opcao = input("Escolha uma opção: ").strip().lower()
+
+    while opcao in ("a", "b", "c", "d", "e", "f", "g", "h", "i"):
         if opcao == "a":
-            print(" matricula.")
-
+            print("Escolheu a opção de adicionar carro.")
         elif opcao == "b":
-            print("b.")
-
+            print("Escolheu a opção de listar carros.")
         elif opcao == "c":
             print("Escolheu a opção de remover um carro.")
-
         elif opcao == "d":
             print("Escolheu a opção de atualizar informações de um carro.")
-
         elif opcao == "e":
             print("Escolheu a opção de pesquisar um carro.")
-
         elif opcao == "f":
             print("Escolheu a opção de listar carros disponíveis para aluguer.")
-
         elif opcao == "g":
             print("Escolheu a opção de listar carros alugados.")
-
         elif opcao == "h":
             print("Escolheu a opção de listar carros por categoria.")
-
         elif opcao == "i":
             print("Escolheu a opção de listar carros por marca.")
 
-        else:
-            print("Opção inválida.")
+        # Voltar a mostrar o menu e pedir nova opção para evitar ciclo infinito
+        mostra_submenu1()
+        opcao = input("Escolha uma opção: ").strip().lower()
+
+    print("A voltar ao menu principal...")
+
 def mostra_submenu1():
     print("\n===== GESTÃO DE CARROS =====")
     print("a - Adicionar carro")
@@ -371,13 +368,9 @@ def mostrar_menu2():
 
 
 def validar_nif(nif, clientes):
-    valido = nif.isdigit() and len(nif) == 9
-    i = 0
-    while valido and i < len(clientes):
-        if clientes[i].get("nif") == nif:
-            valido = False
-        i = i + 1
-    return valido
+    """Verifica se o NIF tem 9 dígitos e não existe ainda no dicionário de clientes."""
+    return nif.isdigit() and len(nif) == 9 and (nif not in clientes)
+#Antes, clientes era uma lista, mas agora é um dicionário onde a chave é o NIF e o valor é outro dicionário com os dados do cliente. Portanto, para validar o NIF, basta verificar se ele já existe como chave no dicionário de clientes.
 
 
 def validar_nome(nome):
@@ -482,34 +475,26 @@ def mostrar_submenu3():
 
 
 def gerir_submenu3(inventario, clientes, alugueres):
+    """Gere o submenu de alugueres."""
     mostrar_submenu3()
-    opcao = input("Escolha uma opcao: ").strip().lower()
+    opcao = input("Escolha uma opção: ").strip().lower()
 
     while opcao in ("a", "b", "c"):
         if opcao == "a":
-            #inserir um aluguer
-            pass
+            # inserir um aluguer
+            print("Inserir aluguer novo...")
         elif opcao == "b":
-           pass 
+            # calcular valor previsto
+            print("Calcular valor previsto...")
         elif opcao == "c":
-          # calcular vaolor final
+            # calcular valor final
+            print("Calcular valor final...")
 
-         mostrar_submenu3()
-        opcao = input("Escolha uma opcao: ").strip().lower()
+        # Alinhado com o if/elif para executar em todas as opções
+        mostrar_submenu3()
+        opcao = input("Escolha uma opção: ").strip().lower()
 
     print("A voltar ao menu3...")
-
-
-def gerir_menu3(inventario, clientes, alugueres):
-    mostrar_menu3()
-    opcao = input("Escolha uma opcao: ").strip()
-
-    while opcao == "3":
-        gerir_submenu3(inventario, clientes, alugueres)
-        mostrar_menu3()
-        opcao = input("Escolha uma opcao: ").strip()
-
-    print("A sair do menu3...")
       
 def programa():
     clientes=[]
@@ -517,7 +502,7 @@ def programa():
     inventario=[]
     mostra_menu()
 
-    opcao = input("Escolha uma opção: ")
+    opcao = input("Escolha uma opção: ").strip()
     while opcao in ('1','2','3','4'): 
     
         if opcao == "1":
@@ -532,14 +517,10 @@ def programa():
         elif opcao == "4":
             print("Escolheu a opção de registar uma devolução.")
 
-        elif opcao == "0":
-            print("Programa terminado.")
-
-        else:
-            print("Opção inválida.")
         mostra_menu()
-        opcao = input("Escolha uma opção: ")
+        opcao = input("Escolha uma opção: ").strip()
 
+    print("Programa terminado.")
 
 if __name__ == "__main__":
     programa()
