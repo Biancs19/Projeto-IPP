@@ -92,6 +92,9 @@ def menu_carros(inventario):
         print("0 - Voltar")
         opcao = input("Opção: ").strip().lower()
 
+        if inventario is None:
+            inventario = {}
+
         if opcao == "a":
             if len(inventario) == 0:
                 print("Inventário vazio.")
@@ -244,7 +247,11 @@ def programa():
 
         if opcao == "1":
             linhas = Graciana.ler_inventario_csv(caminho_frota)
-            inventario = Graciana.processar_inventario(linhas, caminho_inventario)
+            resultado = Graciana.processar_inventario(linhas, caminho_inventario)
+            if isinstance(resultado, dict):
+                inventario = resultado
+            else:
+                print("Aviso: processar_inventario devolveu None.")
         elif opcao == "2":
             menu_carros(inventario)
         elif opcao == "3":

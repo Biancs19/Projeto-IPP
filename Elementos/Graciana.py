@@ -308,43 +308,62 @@ def guardar_inventario_csv(nome_ficheiro, inventario):
 def processar_inventario(linhas_csv, ficheiro_destino="inventario.csv"):
     """Limpa duplicados/inválidos, grava inventario.csv e devolve o dicionário."""
     inventario = {}
-    linhas_lidas = 0
-    carros_validos = 0
-    linhas_removidas = 0
 
     for linha in linhas_csv:
         if linha_vazia(linha):
             continue
 
-        linhas_lidas = linhas_lidas + 1
         resultado = limpar_e_validar_carro(linha)
-
-        if resultado is None:
-            linhas_removidas = linhas_removidas + 1
+        if not resultado:
             continue
 
-        if isinstance(resultado, dict):
-            matricula = resultado.get("matricula", "")
-            dados = resultado
+        if isinstance(resultado, tuple) and len(resultado) == 2:
+            payload, estado = resultado
+            if not isinstance(estado, str) or estado.strip().lower() != "ok":
+                continue
         else:
-            matricula, dados = resultado
+            payload = resultado
 
-        matricula = str(matricula).strip().upper()
-        if not matricula or matricula in inventario:
-            linhas_removidas = linhas_removidas + 1
+        if isinstance(payload, tuple) and len(payload) == 2:
+            matricula, dados_raw = payload
+        elif isinstance(payload, dict):
+            dados_raw = payload
+            matricula = dados_raw.get("matricula", dados_raw.get("MATRICULA", ""))
+        else:
             continue
 
+        if not isinstance(dados_raw, dict):
+            continue
+
+        dados = {str(k).strip().lower(): v for k, v in dados_raw.items()}
+        matricula = str(matricula or dados.get("matricula", "")).strip().upper()
+
+        if not matricula or matricula in inventario:
+            continue
+
+        dados["matricula"] = matricula
         inventario[matricula] = dados
-        carros_validos = carros_validos + 1
 
     guardar_inventario_csv(ficheiro_destino, inventario)
-
-    print("\n--- Resumo do inventário ---")
-    print("Linhas lidas:", linhas_lidas)
-    print("Carros válidos:", carros_validos)
-    print("Linhas removidas:", linhas_removidas)
-
     return inventario
+
+def guardar_inventario_csv(nome_ficheiro, inventario):
+    with open(nome_ficheiro, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["matricula", "marca", "modelo", "ano", "categoria", "combustivel", "preco_dia", "km"])
+        for matricula, dados in inventario.items():
+            if not isinstance(dados, dict):
+                continue
+            writer.writerow([
+                matricula,
+                dados.get("marca", ""),
+                dados.get("modelo", ""),
+                dados.get("ano", ""),
+                dados.get("categoria", ""),
+                dados.get("combustivel", ""),
+                dados.get("preco_dia", ""),
+                dados.get("km", ""),
+            ])
 
 
 
