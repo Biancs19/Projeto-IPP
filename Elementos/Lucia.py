@@ -1,21 +1,6 @@
-# ============================================================
-# ELEMENTO 3 - alugueres.py
-# CRUD de alugueres, regras de negócio, talão e listagens.
-#
-# Regras:
-#   - desconto de 10% se o aluguer previsto for >= 7 dias
-#   - dias de atraso cobrados a 150% do preço diário (sem desconto)
-#   - IVA a 23% sobre o subtotal
-#   - na devolução, o km do carro é atualizado
-#
-# Estruturas (dicionários):
-#   inventario[matricula] = {marca, modelo, ano, categoria, combustivel, lugares, preco_dia, km}
-#   clientes[nif]         = {nome, data_nascimento, telefone, email, carta}
-#   alugueres[id]         = {id, matricula, nif, data_inicio, data_fim, data_devolucao,
-#                            km_inicio, km_fim, valor, estado ("Ativo"/"Concluído")}
-# ============================================================
+"""CRUD de alugueres, regras de negócio, talão e listagens."""
 
-from datas import data_valida, diferenca_dias, idade_em_anos
+from Thiago import data_valida, diferenca_dias, idade_em_anos
 
 DESCONTO = 0.10
 DIAS_PARA_DESCONTO = 7
@@ -33,7 +18,7 @@ def carro_alugado(matricula, alugueres):
 
 
 def pedir_campo(mensagem, validar):
-    """Pede novamente o valor até este passar a função de validação."""
+    """Pede novamente o valor até passar a função de validação."""
     valor = input(mensagem).strip()
     while not validar(valor):
         print("Valor inválido.")
@@ -47,7 +32,7 @@ def pedir_data(mensagem):
 
 
 def pedir_id_aluguer(alugueres):
-    """Pede o ID de um aluguer e devolve o ID (int) se existir, ou -1 caso contrário."""
+    """Pede o ID de um aluguer e devolve o ID (int) ou -1."""
     texto = input("ID do aluguer: ").strip()
     id_encontrado = -1
     if texto.isdigit():
@@ -58,7 +43,7 @@ def pedir_id_aluguer(alugueres):
 
 
 def proximo_id(alugueres):
-    """Devolve o próximo ID sequencial para o dicionário de alugueres."""
+    """Devolve o próximo ID sequencial sem usar max()."""
     maior = 0
     for id_aluguer in alugueres:
         if id_aluguer > maior:
@@ -66,25 +51,14 @@ def proximo_id(alugueres):
     return maior + 1
 
 
-# ------------------------------------------------------------
-# REGRAS DE NEGÓCIO
-# ------------------------------------------------------------
 def calcular_valores(preco_dia, dias_previstos, dias_atraso):
-    """Calcula base, desconto, atraso, subtotal, IVA e total de um aluguer."""
+    """Calcula base, desconto, atraso, subtotal, IVA e total."""
     base = preco_dia * dias_previstos
-
-    desconto = 0.0
-    if dias_previstos >= DIAS_PARA_DESCONTO:
-        desconto = base * DESCONTO
-
-    atraso = 0.0
-    if dias_atraso > 0:
-        atraso = preco_dia * TAXA_ATRASO * dias_atraso
-
+    desconto = base * DESCONTO if dias_previstos >= DIAS_PARA_DESCONTO else 0.0
+    atraso = preco_dia * TAXA_ATRASO * dias_atraso if dias_atraso > 0 else 0.0
     subtotal = base - desconto + atraso
     iva = subtotal * IVA
     total = subtotal + iva
-
     return {
         "base": base,
         "desconto": desconto,
@@ -95,9 +69,6 @@ def calcular_valores(preco_dia, dias_previstos, dias_atraso):
     }
 
 
-# ------------------------------------------------------------
-# TALÃO
-# ------------------------------------------------------------
 def imprimir_talao(aluguer, cliente, carro, valores, dias_previstos, dias_atraso):
     """Imprime o talão formatado de conclusão do aluguer."""
     largura = 46
@@ -116,13 +87,11 @@ def imprimir_talao(aluguer, cliente, carro, valores, dias_previstos, dias_atraso
     print(f"{'Km fim:':<16}{aluguer['km_fim']}")
     print(f"{'Km percorridos:':<16}{aluguer['km_fim'] - aluguer['km_inicio']}")
     print("-" * largura)
-    print(f"{str(dias_previstos) + ' dia(s) x ' + format(carro['preco_dia'], '.2f'):<30}"
-          f"{valores['base']:>12.2f} €")
+    print(f"{str(dias_previstos) + ' dia(s) x ' + format(carro['preco_dia'], '.2f'):<30}{valores['base']:>12.2f} €")
     if valores["desconto"] > 0:
         print(f"{'Desconto (10%):':<30}{-valores['desconto']:>12.2f} €")
     if dias_atraso > 0:
-        print(f"{str(dias_atraso) + ' dia(s) atraso (150%):':<30}"
-              f"{valores['atraso']:>12.2f} €")
+        print(f"{str(dias_atraso) + ' dia(s) atraso (150%):':<30}{valores['atraso']:>12.2f} €")
     print("-" * largura)
     print(f"{'Subtotal:':<30}{valores['subtotal']:>12.2f} €")
     print(f"{'IVA (23%):':<30}{valores['iva']:>12.2f} €")
@@ -130,13 +99,9 @@ def imprimir_talao(aluguer, cliente, carro, valores, dias_previstos, dias_atraso
     print("=" * largura)
 
 
-# ------------------------------------------------------------
-# a) INSERIR ALUGUER
-# ------------------------------------------------------------
 def inserir_aluguer(inventario, clientes, alugueres):
-    """Regista um novo aluguer no dicionário 'alugueres' (indexado por ID)."""
+    """Regista um novo aluguer no dicionário alugueres."""
     matricula = input("Matrícula do carro: ").strip().upper()
-
     if matricula not in inventario:
         print("Carro não encontrado.")
     elif carro_alugado(matricula, alugueres):
@@ -147,7 +112,6 @@ def inserir_aluguer(inventario, clientes, alugueres):
             print("Cliente não encontrado.")
         else:
             data_inicio = pedir_data("Data de início (dd/mm/aaaa): ")
-
             partes_ini = data_inicio.split("/")
             idade = idade_em_anos(
                 clientes[nif]["data_nascimento"],
@@ -155,9 +119,8 @@ def inserir_aluguer(inventario, clientes, alugueres):
                 int(partes_ini[1]),
                 int(partes_ini[2]),
             )
-
-            if idade < 18:
-                print(f"Aluguer recusado: o cliente tem {idade} anos na data de início.")
+            if idade is None or idade < 18:
+                print("Aluguer recusado: idade inválida ou inferior a 18 anos.")
             else:
                 data_fim = pedir_data("Data de fim prevista (dd/mm/aaaa): ")
                 while diferenca_dias(data_inicio, data_fim) < 0:
@@ -167,14 +130,10 @@ def inserir_aluguer(inventario, clientes, alugueres):
                 dias = diferenca_dias(data_inicio, data_fim)
                 if dias == 0:
                     dias = 1
-
                 valores = calcular_valores(inventario[matricula]["preco_dia"], dias, 0)
-
                 print(f"\nDuração prevista: {dias} dia(s)")
                 print(f"Valor previsto (com IVA): {valores['total']:.2f} €")
-                confirmar = input("Confirmar aluguer? (s/n): ").strip().lower()
-
-                if confirmar == "s":
+                if input("Confirmar aluguer? (s/n): ").strip().lower() == "s":
                     novo_id = proximo_id(alugueres)
                     alugueres[novo_id] = {
                         "id": novo_id,
@@ -193,13 +152,9 @@ def inserir_aluguer(inventario, clientes, alugueres):
                     print("Aluguer cancelado.")
 
 
-# ------------------------------------------------------------
-# b) CALCULAR VALOR PREVISTO
-# ------------------------------------------------------------
 def calcular_valor_previsto(inventario, alugueres):
     """Mostra os detalhes do valor previsto para um aluguer existente."""
     id_aluguer = pedir_id_aluguer(alugueres)
-
     if id_aluguer == -1:
         print("Aluguer não encontrado.")
     else:
@@ -208,7 +163,6 @@ def calcular_valor_previsto(inventario, alugueres):
         if dias == 0:
             dias = 1
         v = calcular_valores(inventario[a["matricula"]]["preco_dia"], dias, 0)
-
         print(f"\nAluguer {a['id']} - {a['matricula']} ({dias} dia(s))")
         print(f"{'Base:':<16}{v['base']:>10.2f} €")
         print(f"{'Desconto:':<16}{-v['desconto']:>10.2f} €")
@@ -216,13 +170,9 @@ def calcular_valor_previsto(inventario, alugueres):
         print(f"{'Total previsto:':<16}{v['total']:>10.2f} €")
 
 
-# ------------------------------------------------------------
-# c) CALCULAR VALOR FINAL (DEVOLUÇÃO)
-# ------------------------------------------------------------
 def calcular_valor_final(inventario, clientes, alugueres):
-    """Conclui um aluguer ativo, atualiza os km do carro e imprime o talão."""
+    """Conclui um aluguer ativo, atualiza km e imprime o talão."""
     id_aluguer = pedir_id_aluguer(alugueres)
-
     if id_aluguer == -1:
         print("Aluguer não encontrado.")
     elif alugueres[id_aluguer]["estado"] != "Ativo":
@@ -230,7 +180,6 @@ def calcular_valor_final(inventario, clientes, alugueres):
     else:
         a = alugueres[id_aluguer]
         carro = inventario[a["matricula"]]
-
         data_dev = pedir_data("Data de devolução (dd/mm/aaaa): ")
         while diferenca_dias(a["data_inicio"], data_dev) < 0:
             print("A devolução não pode ser anterior ao início do aluguer.")
@@ -245,13 +194,11 @@ def calcular_valor_final(inventario, clientes, alugueres):
         dias_previstos = diferenca_dias(a["data_inicio"], a["data_fim"])
         if dias_previstos == 0:
             dias_previstos = 1
-
         dias_atraso = diferenca_dias(a["data_fim"], data_dev)
         if dias_atraso < 0:
             dias_atraso = 0
 
         valores = calcular_valores(carro["preco_dia"], dias_previstos, dias_atraso)
-
         a["data_devolucao"] = data_dev
         a["km_fim"] = km_fim
         a["estado"] = "Concluído"
@@ -262,13 +209,9 @@ def calcular_valor_final(inventario, clientes, alugueres):
         imprimir_talao(a, cliente, carro, valores, dias_previstos, dias_atraso)
 
 
-# ------------------------------------------------------------
-# EDITAR / ELIMINAR ALUGUER
-# ------------------------------------------------------------
 def editar_aluguer(inventario, alugueres):
     """Altera a data de fim prevista de um aluguer ativo e recalcula o valor."""
     id_aluguer = pedir_id_aluguer(alugueres)
-
     if id_aluguer == -1:
         print("Aluguer não encontrado.")
     elif alugueres[id_aluguer]["estado"] != "Ativo":
@@ -291,40 +234,37 @@ def editar_aluguer(inventario, alugueres):
 
 
 def eliminar_aluguer(alugueres):
-    """Cancela (elimina) um aluguer ativo após confirmação do utilizador."""
+    """Cancela um aluguer ativo após confirmação."""
     id_aluguer = pedir_id_aluguer(alugueres)
-
     if id_aluguer == -1:
         print("Aluguer não encontrado.")
     elif alugueres[id_aluguer]["estado"] != "Ativo":
         print("Só é possível eliminar alugueres ativos.")
     else:
-        confirmar = input(f"Confirmar cancelamento do aluguer {id_aluguer}? (s/n): ").strip().lower()
-        if confirmar == "s":
+        if input(f"Confirmar cancelamento do aluguer {id_aluguer}? (s/n): ").strip().lower() == "s":
             alugueres.pop(id_aluguer)
             print("Aluguer eliminado.")
         else:
             print("Operação cancelada.")
 
 
-# ------------------------------------------------------------
-# LISTAGEM
-# ------------------------------------------------------------
 def listar_alugueres(alugueres):
-    """Apresenta uma tabela alinhada com todos os alugueres registados."""
+    """Apresenta tabela alinhada com todos os alugueres."""
     if len(alugueres) == 0:
         print("Não existem alugueres registados.")
     else:
         print()
-        print(f"{'ID':>3}  {'Matrícula':<10}{'NIF':<11}{'Início':<12}"
-              f"{'Fim prev.':<12}{'Devolução':<12}{'Estado':<11}{'Total €':>10}")
+        print(
+            f"{'ID':>3}  {'Matrícula':<10}{'NIF':<11}{'Início':<12}"
+            f"{'Fim prev.':<12}{'Devolução':<12}{'Estado':<11}{'Total €':>10}"
+        )
         print("-" * 81)
         for a in alugueres.values():
-            devolucao = a["data_devolucao"]
-            if devolucao == "":
-                devolucao = "-"
-            print(f"{a['id']:>3}  {a['matricula']:<10}{a['nif']:<11}"
-                  f"{a['data_inicio']:<12}{a['data_fim']:<12}{devolucao:<12}"
-                  f"{a['estado']:<11}{a['valor']:>10.2f}")
+            devolucao = a["data_devolucao"] if a["data_devolucao"] != "" else "-"
+            print(
+                f"{a['id']:>3}  {a['matricula']:<10}{a['nif']:<11}"
+                f"{a['data_inicio']:<12}{a['data_fim']:<12}{devolucao:<12}"
+                f"{a['estado']:<11}{a['valor']:>10.2f}"
+            )
         print("-" * 81)
         print(f"Total: {len(alugueres)} aluguer(es)")

@@ -1,26 +1,27 @@
- # a) Ler o texto todo de uma vez
-with open('dados/frota_grupo_A.csv', 'r', encoding='utf-8') as ficheiro:
-    conteudo = ficheiro.read()
-    print('a)', conteudo)
-#2. Funções de limpeza em validacoes.py
-#Estas funções garantem a limpeza e normalização pedida no pré-processamento do inventário:
+"""Validação, normalização e verificações auxiliares de campos."""
+import os
+
+
 def dois_digitos(texto):
-    return len(texto) == 2 and texto.isdigit()
+    """Verifica se o texto tem exatamente 2 algarismos."""
+    limpo = texto.strip()
+    return len(limpo) == 2 and limpo.isdigit()
 
 
 def duas_letras_maiusculas(texto):
-    return len(texto) == 2 and texto.isalpha() and texto.isupper()
+    """Verifica se o texto tem exatamente 2 letras maiúsculas."""
+    limpo = texto.strip()
+    return len(limpo) == 2 and limpo.isalpha() and limpo.isupper()
 
 
 def validar_matricula(matricula):
+    """Valida matrículas portuguesas nos formatos 00-00-AA, 00-AA-00 ou AA-00-AA."""
     limpa = matricula.strip().upper()
     valida = False
     if len(limpa) == 8 and limpa[2] == "-" and limpa[5] == "-":
         partes = limpa.split("-")
         if len(partes) == 3:
-            p1 = partes[0]
-            p2 = partes[1]
-            p3 = partes[2]
+            p1, p2, p3 = partes[0], partes[1], partes[2]
             f1 = dois_digitos(p1) and dois_digitos(p2) and duas_letras_maiusculas(p3)
             f2 = dois_digitos(p1) and duas_letras_maiusculas(p2) and dois_digitos(p3)
             f3 = duas_letras_maiusculas(p1) and dois_digitos(p2) and duas_letras_maiusculas(p3)
@@ -29,11 +30,29 @@ def validar_matricula(matricula):
     return valida
 
 
+def validar_coerencia_matricula_ano(matricula, ano):
+    """Verifica coerência histórica aproximada entre formato da matrícula e ano."""
+    limpa = matricula.strip().upper()
+    partes = limpa.split("-")
+    coerente = False
+    if len(partes) == 3:
+        p1, p2, p3 = partes[0], partes[1], partes[2]
+        if p1.isdigit() and p2.isdigit() and p3.isalpha():
+            coerente = ano <= 2006
+        elif p1.isdigit() and p2.isalpha() and p3.isdigit():
+            coerente = 2005 <= ano <= 2021
+        elif p1.isalpha() and p2.isdigit() and p3.isalpha():
+            coerente = ano >= 2020
+    return coerente
+
+
 def validar_texto_nao_vazio(texto):
+    """Verifica se o texto não fica vazio após remoção de espaços."""
     return len(texto.strip()) > 0
 
 
 def validar_inteiro_intervalo(texto, minimo, maximo):
+    """Verifica se o texto é inteiro dentro de [minimo, maximo]."""
     limpo = texto.strip()
     valido = False
     if limpo.isdigit():
@@ -44,16 +63,17 @@ def validar_inteiro_intervalo(texto, minimo, maximo):
 
 
 def validar_inteiro_minimo(texto, minimo):
+    """Verifica se o texto é inteiro maior ou igual a minimo."""
     limpo = texto.strip()
     valido = False
     if limpo.isdigit():
-        valor = int(limpo)
-        if valor >= minimo:
+        if int(limpo) >= minimo:
             valido = True
     return valido
 
 
 def normalizar_categoria(categoria):
+    """Normaliza categoria para a grafia oficial ou devolve None."""
     categorias = {
         "económico": "Económico",
         "economico": "Económico",
@@ -64,13 +84,11 @@ def normalizar_categoria(categoria):
         "comercial": "Comercial",
     }
     chave = categoria.strip().lower()
-    resultado = None
-    if chave in categorias:
-        resultado = categorias[chave]
-    return resultado
+    return categorias[chave] if chave in categorias else None
 
 
 def normalizar_combustivel(combustivel):
+    """Normaliza combustível para a grafia oficial ou devolve None."""
     combustiveis = {
         "gasolina": "Gasolina",
         "gasóleo": "Gasóleo",
@@ -81,13 +99,11 @@ def normalizar_combustivel(combustivel):
         "eletrico": "Elétrico",
     }
     chave = combustivel.strip().lower()
-    resultado = None
-    if chave in combustiveis:
-        resultado = combustiveis[chave]
-    return resultado
+    return combustiveis[chave] if chave in combustiveis else None
 
 
 def normalizar_preco(texto_preco):
+    """Converte preço com vírgula ou ponto para float > 0 arredondado a 2 casas."""
     limpo = texto_preco.strip().replace(",", ".")
     preco = None
     if len(limpo) > 0:
@@ -100,12 +116,82 @@ def normalizar_preco(texto_preco):
             if digitos_ok:
                 valor = float(limpo)
                 if valor > 0:
-                    preco = valor
+                    preco = round(valor, 2)
     return preco
 
 
+def validar_digito_controlo_nif(nif):
+    """Valida o dígito de controlo de um NIF português de 9 algarismos."""
+    limpo = nif.strip()
+    valido = False
+    if len(limpo) == 9 and limpo.isdigit():
+        soma = 0
+        peso = 9
+        i = 0
+        while i < 8:
+            soma = soma + int(limpo[i]) * peso
+            peso = peso - 1
+            i = i + 1
+        resto = soma % 11
+        controlo = 0 if resto < 2 else 11 - resto
+        if controlo == int(limpo[8]):
+            valido = True
+    return valido
+
+
+def validar_nif(nif, clientes, verificar_controlo=False):
+    """Verifica formato, unicidade e opcionalmente dígito de controlo do NIF."""
+    limpo = nif.strip()
+    base_ok = len(limpo) == 9 and limpo.isdigit() and (limpo not in clientes)
+    if verificar_controlo:
+        base_ok = base_ok and validar_digito_controlo_nif(limpo)
+    return base_ok
+
+
+def validar_nome(nome):
+    """Verifica se o nome tem pelo menos duas palavras válidas."""
+    partes = nome.strip().split()
+    valido = len(partes) >= 2
+    i = 0
+    while valido and i < len(partes):
+        parte_limpa = partes[i].replace("-", "").replace("'", "")
+        if len(parte_limpa) == 0 or not parte_limpa.isalpha():
+            valido = False
+        i = i + 1
+    return valido
+
+
+def validar_telefone(telefone):
+    """Valida telefone com 9 dígitos começados por 2 ou 9."""
+    t = telefone.strip()
+    return len(t) == 9 and t.isdigit() and (t[0] == "2" or t[0] == "9")
+
+
+def validar_email(email):
+    """Valida email com um único '@' e domínio com ponto."""
+    e = email.strip()
+    valido = e.count("@") == 1
+    if valido:
+        _, dominio = e.split("@")
+        valido = (
+            "." in dominio
+            and not dominio.startswith(".")
+            and not dominio.endswith(".")
+            and " " not in dominio
+        )
+    return valido
+
+
+def validar_carta(carta):
+    """Valida carta de condução no formato A-0000000."""
+    c = carta.strip().upper()
+    return len(c) == 9 and c[1] == "-" and c[0].isalpha() and c[2:].isdigit()
+
+
 def limpar_e_validar_carro(campos):
-    carro_limpo = None
+    """Valida e limpa uma linha do inventário; devolve (matricula, dados, motivo)."""
+    resultado = None
+    motivo = "numero_campos_invalido"
     if len(campos) == 9:
         matricula = campos[0].strip().upper()
         marca = campos[1].strip()
@@ -117,17 +203,23 @@ def limpar_e_validar_carro(campos):
         preco = normalizar_preco(campos[7])
         km_txt = campos[8].strip()
 
-        if (
-            validar_matricula(matricula)
-            and validar_texto_nao_vazio(marca)
-            and validar_texto_nao_vazio(modelo)
-            and validar_inteiro_intervalo(ano_txt, 2000, 2026)
-            and categoria is not None
-            and combustivel is not None
-            and validar_inteiro_intervalo(lugares_txt, 2, 9)
-            and preco is not None
-            and validar_inteiro_minimo(km_txt, 0)
-        ):
+        if not validar_matricula(matricula):
+            motivo = "matricula_invalida"
+        elif not validar_texto_nao_vazio(marca) or not validar_texto_nao_vazio(modelo):
+            motivo = "marca_ou_modelo_vazio"
+        elif not validar_inteiro_intervalo(ano_txt, 2000, 2026):
+            motivo = "ano_invalido"
+        elif categoria is None:
+            motivo = "categoria_invalida"
+        elif combustivel is None:
+            motivo = "combustivel_invalido"
+        elif not validar_inteiro_intervalo(lugares_txt, 2, 9):
+            motivo = "lugares_invalidos"
+        elif preco is None:
+            motivo = "preco_invalido"
+        elif not validar_inteiro_minimo(km_txt, 0):
+            motivo = "km_invalido"
+        else:
             dados = {
                 "marca": marca,
                 "modelo": modelo,
@@ -138,28 +230,41 @@ def limpar_e_validar_carro(campos):
                 "preco_dia": preco,
                 "km": int(km_txt),
             }
-            carro_limpo = (matricula, dados)
-    return carro_limpo
-#3. Limpeza e gravação em ficheiros.py
-#Ignora linhas vazias, remove inválidos e duplicados (mantendo a 1.ª ocorrência), grava inventario.csv separado por ; e mostra o resumo:
+            resultado = (matricula, dados)
+            motivo = "ok"
+    return (resultado, motivo)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""Leitura, pré-processamento e gravação de ficheiros CSV."""
 
 import csv
 
-
 CABECALHO_INVENTARIO = [
-    "matricula",
-    "marca",
-    "modelo",
-    "ano",
-    "categoria",
-    "combustivel",
-    "lugares",
-    "preco_dia",
-    "km",
+    "matricula", "marca", "modelo", "ano", "categoria",
+    "combustivel", "lugares", "preco_dia", "km",
+]
+CABECALHO_CLIENTES = ["nif", "nome", "data_nascimento", "telefone", "email", "carta"]
+CABECALHO_ALUGUERES = [
+    "id", "matricula", "nif", "data_inicio", "data_fim",
+    "data_devolucao", "km_inicio", "km_fim", "valor", "estado",
 ]
 
 
 def linha_vazia(campos):
+    """Indica se todos os campos da linha estão vazios."""
     vazia = True
     for campo in campos:
         if campo.strip() != "":
@@ -168,58 +273,69 @@ def linha_vazia(campos):
 
 
 def ler_inventario_csv(nome_ficheiro):
+    """Lê o CSV fornecido (sem cabeçalho) para uma lista de listas."""
     linhas = []
-    ficheiro = open(nome_ficheiro, "r", encoding="utf-8", newline="")
-    leitor = csv.reader(ficheiro, delimiter=";")
-    primeira_linha = True
-    for linha in leitor:
-        if primeira_linha:
-            primeira_linha = False
-        else:
-            linhas.append(linha)
-    ficheiro.close()
+    with open(nome_ficheiro, "r", encoding="utf-8", newline="") as ficheiro:
+        leitor = csv.reader(ficheiro, delimiter=";")
+        primeira_linha = True
+        for linha in leitor:
+            if primeira_linha:
+                primeira_linha = False
+            else:
+                linhas.append(linha)
     return linhas
 
 
 def guardar_inventario_csv(nome_ficheiro, inventario):
-    ficheiro = open(nome_ficheiro, "w", encoding="utf-8", newline="")
-    escritor = csv.writer(ficheiro, delimiter=";")
-    escritor.writerow(CABECALHO_INVENTARIO)
-    for matricula, dados in inventario.items():
-        linha = [
-            matricula,
-            dados["marca"],
-            dados["modelo"],
-            str(dados["ano"]),
-            dados["categoria"],
-            dados["combustivel"],
-            str(dados["lugares"]),
-            f"{dados['preco_dia']:.2f}",
-            str(dados["km"]),
-        ]
-        escritor.writerow(linha)
-    ficheiro.close()
+    """Grava o dicionário de inventário em CSV separado por ';'."""
+    with open(nome_ficheiro, "w", encoding="utf-8", newline="") as ficheiro:
+        escritor = csv.writer(ficheiro, delimiter=";")
+        escritor.writerow(CABECALHO_INVENTARIO)
+        for matricula, dados in inventario.items():
+            escritor.writerow([
+                matricula,
+                dados["marca"],
+                dados["modelo"],
+                str(dados["ano"]),
+                dados["categoria"],
+                dados["combustivel"],
+                str(dados["lugares"]),
+                f"{dados['preco_dia']:.2f}",
+                str(dados["km"]),
+            ])
 
 
 def processar_inventario(linhas_csv, ficheiro_destino="inventario.csv"):
+    """Limpa duplicados/inválidos, grava inventario.csv e devolve o dicionário."""
     inventario = {}
     linhas_lidas = 0
     carros_validos = 0
     linhas_removidas = 0
 
     for linha in linhas_csv:
-        if not linha_vazia(linha):
-            linhas_lidas += 1
-            resultado = limpar_e_validar_carro(linha)
-            if resultado is not None:
-                matricula, dados = resultado
-                if matricula not in inventario:
-                    inventario[matricula] = dados
-                    carros_validos += 1
-                else:
-                    linhas_removidas += 1
-            else:
-                linhas_removidas += 1
+        if linha_vazia(linha):
+            continue
+
+        linhas_lidas = linhas_lidas + 1
+        resultado = limpar_e_validar_carro(linha)
+
+        if resultado is None:
+            linhas_removidas = linhas_removidas + 1
+            continue
+
+        if isinstance(resultado, dict):
+            matricula = resultado.get("matricula", "")
+            dados = resultado
+        else:
+            matricula, dados = resultado
+
+        matricula = str(matricula).strip().upper()
+        if not matricula or matricula in inventario:
+            linhas_removidas = linhas_removidas + 1
+            continue
+
+        inventario[matricula] = dados
+        carros_validos = carros_validos + 1
 
     guardar_inventario_csv(ficheiro_destino, inventario)
 
@@ -230,297 +346,78 @@ def processar_inventario(linhas_csv, ficheiro_destino="inventario.csv"):
 
     return inventario
 
-def mostra_menu():
-    print("Menu principal do programa")
-    print("\n===== GESTÃO DE ALUGUER DE AUTOMÓVEIS =====")
-    print("1 - Gerir carros")
-    print("2 - Gerir clientes")
-    print("3 - Registar aluguer")
-    print("4 - Registar devolução")
-    print("0 - Sair")
 
 
-
-def gerir_opcao1():
-    # MOSTRAR SUBMENU DE GESTÃO DE CARROS
-    mostra_submenu1()
-  opcao = input("Escolha uma opção: ").strip().lower()
-
-    while opcao in ("a", "b", "c", "d", "e", "f", "g", "h", "i"):
-        if opcao == "a":
-            print("Escolheu a opção de adicionar carro.")
-        elif opcao == "b":
-            print("Escolheu a opção de listar carros.")
-        elif opcao == "c":
-            print("Escolheu a opção de remover um carro.")
-        elif opcao == "d":
-            print("Escolheu a opção de atualizar informações de um carro.")
-        elif opcao == "e":
-            print("Escolheu a opção de pesquisar um carro.")
-        elif opcao == "f":
-            print("Escolheu a opção de listar carros disponíveis para aluguer.")
-        elif opcao == "g":
-            print("Escolheu a opção de listar carros alugados.")
-        elif opcao == "h":
-            print("Escolheu a opção de listar carros por categoria.")
-        elif opcao == "i":
-            print("Escolheu a opção de listar carros por marca.")
-
-        # Voltar a mostrar o menu e pedir nova opção para evitar ciclo infinito
-        mostra_submenu1()
-        opcao = input("Escolha uma opção: ").strip().lower()
-
-    print("A voltar ao menu principal...")
-
-def mostra_submenu1():
-    print("\n===== GESTÃO DE CARROS =====")
-    print("a - Adicionar carro")
-    print("b - Listar carros")
-    print("c - Remover carro")
-    print("d - Atualizar informações de um carro")
-    print("e - Pesquisar carro")
-    print("f - Listar carros disponíveis para aluguer")
-    print("g - Listar carros alugados")
-    print("h - Listar carros por categoria")
-    print("i - Listar carros por marca")
-    print("0 - Voltar ao menu principal")
-
-# MOSTRAR GESTÃO DE CLIENTES
-def gerir_opcao2(clientes):
-    mostrar_menu2()
-    opcao = input("Escolha uma opção: ").strip().lower()
-
-    while opcao in ("a", "b", "c", "d", "e", "f"):
-        if opcao == "a":
-            nif = ""
-            valido = False
-            while not valido:
-                nif = input("NIF (9 algarismos): ").strip()
-                if validar_nif(nif, clientes):
-                    valido = True
-                else:
-                    print("NIF inválido ou já existente.")
-
-        elif opcao == "b":
-            nome = ""
-            valido = False
-            while not valido:
-                nome = input("Nome (pelo menos 2 palavras): ").strip()
-                if validar_nome(nome):
-                    valido = True
-                else:
-                    print("Nome inválido. Indique pelo menos duas palavras.")
-
-        elif opcao == "c":
-            data_nascimento = ""
-            valido = False
-            while not valido:
-                data_nascimento = input("Data de nascimento (dd/mm/aaaa): ").strip()
-                if validar_data_nascimento(data_nascimento):
-                    valido = True
-                else:
-                    print("Data inválida ou cliente com menos de 18 anos.")
-
-        elif opcao == "d":
-            telefone = ""
-            valido = False
-            while not valido:
-                telefone = input("Telefone (9 algarismos, começa por 2 ou 9): ").strip()
-                if validar_telefone(telefone):
-                    valido = True
-                else:
-                    print("Telefone inválido.")
-
-        elif opcao == "e":
-            email = ""
-            valido = False
-            while not valido:
-                email = input("Email: ").strip()
-                if validar_email(email):
-                    valido = True
-                else:
-                    print("Email inválido.")
-
-        elif opcao == "f":
-            carta = ""
-            valido = False
-            while not valido:
-                carta = input("Carta de condução (ex.: L-1234567): ").strip()
-                if validar_carta(carta):
-                    valido = True
-                else:
-                    print("Carta de condução inválida.")
-
-        mostrar_menu2()
-        opcao = input("Escolha uma opção: ").strip().lower()
-
-    print("A voltar ao menu principal...")
-            
-def mostrar_menu2():
-    print("\n--- SUBMENU CLIENTES ---")
-    print("a - Inserir NIF (9 algarismos, único)")
-    print("b - Inserir nome (pelo menos 2 palavras)")
-    print("c - Inserir data de nascimento (dd/mm/aaaa, >= 18 anos)")
-    print("d - Inserir telefone (9 algarismos, começa por 2 ou 9)")
-    print("e - Inserir email (um '@' e '.' após '@')")
-    print("f - Inserir carta de condução (1 maiúscula + '-' + 7 dígitos)")
-    print("0 - Voltar ao menu principal")
+def carregar_clientes_csv(nome_ficheiro):
+    """Carrega clientes.csv para um dicionário indexado por NIF."""
+    clientes = {}
+    with open(nome_ficheiro, "r", encoding="utf-8", newline="") as ficheiro:
+        leitor = csv.reader(ficheiro, delimiter=";")
+        primeira = True
+        for linha in leitor:
+            if primeira:
+                primeira = False
+            elif len(linha) == 6:
+                nif = linha[0].strip()
+                clientes[nif] = {
+                    "nome": linha[1].strip(),
+                    "data_nascimento": linha[2].strip(),
+                    "telefone": linha[3].strip(),
+                    "email": linha[4].strip(),
+                    "carta": linha[5].strip().upper(),
+                }
+    return clientes
 
 
-def validar_nif(nif, clientes):
-    """Verifica se o NIF tem 9 dígitos e não existe ainda no dicionário de clientes."""
-    return nif.isdigit() and len(nif) == 9 and (nif not in clientes)
-#Antes, clientes era uma lista, mas agora é um dicionário onde a chave é o NIF e o valor é outro dicionário com os dados do cliente. Portanto, para validar o NIF, basta verificar se ele já existe como chave no dicionário de clientes.
+def guardar_clientes_csv(nome_ficheiro, clientes):
+    """Grava clientes.csv."""
+    with open(nome_ficheiro, "w", encoding="utf-8", newline="") as ficheiro:
+        escritor = csv.writer(ficheiro, delimiter=";")
+        escritor.writerow(CABECALHO_CLIENTES)
+        for nif, c in clientes.items():
+            escritor.writerow([
+                nif, c["nome"], c["data_nascimento"],
+                c["telefone"], c["email"], c["carta"],
+            ])
 
 
-def validar_nome(nome):
-    partes = nome.strip().split()
-    valido = len(partes) >= 2
-    i = 0
-    while valido and i < len(partes):
-        if not partes[i].isalpha():
-            valido = False
-        i = i + 1
-    return valido
+def carregar_alugueres_csv(nome_ficheiro):
+    """Carrega alugueres.csv para um dicionário indexado por ID inteiro."""
+    alugueres = {}
+    with open(nome_ficheiro, "r", encoding="utf-8", newline="") as ficheiro:
+        leitor = csv.reader(ficheiro, delimiter=";")
+        primeira = True
+        for linha in leitor:
+            if primeira:
+                primeira = False
+            elif len(linha) == 10 and linha[0].strip().isdigit():
+                id_alu = int(linha[0].strip())
+                km_fim = int(linha[7].strip()) if linha[7].strip().isdigit() else ""
+                valor_txt = linha[8].strip().replace(",", ".")
+                valor = float(valor_txt) if valor_txt != "" else 0.0
+                alugueres[id_alu] = {
+                    "id": id_alu,
+                    "matricula": linha[1].strip().upper(),
+                    "nif": linha[2].strip(),
+                    "data_inicio": linha[3].strip(),
+                    "data_fim": linha[4].strip(),
+                    "data_devolucao": linha[5].strip(),
+                    "km_inicio": int(linha[6].strip()),
+                    "km_fim": km_fim,
+                    "valor": valor,
+                    "estado": linha[9].strip(),
+                }
+    return alugueres
 
 
-def e_bissexto(ano):
-    return (ano % 4 == 0 and ano % 100 != 0) or (ano % 400 == 0)
-
-
-def dias_no_mes(mes, ano):
-    dias = 0
-    if mes in (1, 3, 5, 7, 8, 10, 12):
-        dias = 31
-    elif mes in (4, 6, 9, 11):
-        dias = 30
-    elif mes == 2:
-        if e_bissexto(ano):
-            dias = 29
-        else:
-            dias = 28
-    return dias
-
-
-def validar_data_nascimento(data_str, ref_dia=17, ref_mes=12, ref_ano=2026):
-    partes = data_str.strip().split("/")
-    valido = (
-        len(partes) == 3
-        and partes[0].isdigit()
-        and partes[1].isdigit()
-        and partes[2].isdigit()
-        and len(partes[0]) == 2
-        and len(partes[1]) == 2
-        and len(partes[2]) == 4
-    )
-    if valido:
-        dia = int(partes[0])
-        mes = int(partes[1])
-        ano = int(partes[2])
-        max_dias = dias_no_mes(mes, ano)
-        valido = (1 <= mes <= 12) and (max_dias > 0) and (1 <= dia <= max_dias)
-        if valido:
-            idade = ref_ano - ano
-            if (ref_mes, ref_dia) < (mes, dia):
-                idade = idade - 1
-            valido = idade >= 18
-    return valido
-
-
-def validar_telefone(telefone):
-    t = telefone.strip()
-    return t.isdigit() and len(t) == 9 and (t[0] == "2" or t[0] == "9")
-
-
-def validar_email(email):
-    e = email.strip()
-    valido = e.count("@") == 1
-    if valido:
-        partes = e.split("@")
-        dominio = partes[1]
-        valido = (
-            "." in dominio
-            and not dominio.startswith(".")
-            and not dominio.endswith(".")
-        )
-    return valido
-
-
-def validar_carta(carta):
-    c = carta.strip()
-    return (
-        len(c) == 9
-        and c[1] == "-"
-        and c[0].isalpha()
-        and c[0].isupper()
-        and c[2:].isdigit())
-
-    
-
-
-
-
-def mostrar_menu3():
-    print("\n=== MENU 3: ALUGUERES ===")
-    print("3 - Abrir submenu3")
-    print("0 - Voltar")
-
-# MOSTRAR GESTÃO DE ALUGUERES
-def mostrar_submenu3():
-    print("\n--- SUBMENU 3: ALUGUERES ---")
-    print("a - Inserir aluguer novo")
-    print("b - Calcular valor previsto")
-    print("c - Calcular valor final")
-    print("0 - Voltar ao menu3")
-
-
-def gerir_submenu3(inventario, clientes, alugueres):
-    """Gere o submenu de alugueres."""
-    mostrar_submenu3()
-    opcao = input("Escolha uma opção: ").strip().lower()
-
-    while opcao in ("a", "b", "c"):
-        if opcao == "a":
-            # inserir um aluguer
-            print("Inserir aluguer novo...")
-        elif opcao == "b":
-            # calcular valor previsto
-            print("Calcular valor previsto...")
-        elif opcao == "c":
-            # calcular valor final
-            print("Calcular valor final...")
-
-        # Alinhado com o if/elif para executar em todas as opções
-        mostrar_submenu3()
-        opcao = input("Escolha uma opção: ").strip().lower()
-
-    print("A voltar ao menu3...")
-      
-def programa():
-    clientes=[]
-    alugueres=[]
-    inventario=[]
-    mostra_menu()
-
-    opcao = input("Escolha uma opção: ").strip()
-    while opcao in ('1','2','3','4'): 
-    
-        if opcao == "1":
-           gerir_opcao1()
-
-        elif opcao == "2":
-           gerir_opcao2(clientes)
-
-        elif opcao == "3":
-             gerir_submenu3(inventario,clientes,alugueres)
-
-        elif opcao == "4":
-            print("Escolheu a opção de registar uma devolução.")
-
-        mostra_menu()
-        opcao = input("Escolha uma opção: ").strip()
-
-    print("Programa terminado.")
-
-if __name__ == "__main__":
-    programa()
+def guardar_alugueres_csv(nome_ficheiro, alugueres):
+    """Grava alugueres.csv."""
+    with open(nome_ficheiro, "w", encoding="utf-8", newline="") as ficheiro:
+        escritor = csv.writer(ficheiro, delimiter=";")
+        escritor.writerow(CABECALHO_ALUGUERES)
+        for id_alu, a in alugueres.items():
+            escritor.writerow([
+                id_alu, a["matricula"], a["nif"], a["data_inicio"],
+                a["data_fim"], a["data_devolucao"], a["km_inicio"],
+                a["km_fim"], f"{a['valor']:.2f}", a["estado"],
+            ])
