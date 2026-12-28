@@ -1,7 +1,6 @@
 matricula,marca,modelo,ano,categoria,combustivel,preco_dia,km
 18-SQ-41,Dacia,Spring,2018,Económico,Elétrico,31.0,132305
 58-AO-19,Fiat,Panda,2017,Económico,Gasolina,23.9,162169
-EG-77-OG,BMW,Série 5,2026,Luxo,Gasóleo,119.5,6000
 EG-77-OG,BMW,Série 5,2026,Luxo,Gasóleo,119.5,5725
 UT-48-AS,Volkswagen,Polo,2026,Compacto,Gasóleo,31.0,5350
 45-HX-07,Seat,Ibiza,2019,Compacto,Gasóleo,28.9,72268
